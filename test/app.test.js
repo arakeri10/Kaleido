@@ -128,7 +128,7 @@
 
 
 const request = require('supertest')
-const app = require('../src/index')
+const app = require('../src/app')
 
 describe('GET /', () => {
     it('returns 200', async () => {

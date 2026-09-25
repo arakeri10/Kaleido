@@ -1,6 +1,6 @@
 const request = require('supertest')
 const assert = require('assert')
-const app = require('../src/index')
+const app = require('../src/app')
 const { UNKNOWN_ID, newPortfolio } = require('./helpers/fixtures')
 
 describe('GET /Portfolios', () => {
@@ -36,6 +36,16 @@ describe('POST /Portfolios', () => {
     it('returns 400 when "userId" is missing', async () => {
         const { userId, ...body } = newPortfolio
         await request(app).post('/Portfolios').send(body).expect(400)
+    })
+
+    it('returns 400 when "title" is empty', async () => {
+        await request(app).post('/Portfolios').send({ ...newPortfolio, title: '' }).expect(400)
+    })
+
+    it('returns 400 when "themes" is not an array of strings', async () => {
+        await request(app).post('/Portfolios').send({ ...newPortfolio, themes: 'dark' }).expect(400)
+        await request(app).post('/Portfolios').send({ ...newPortfolio, themes: 5 }).expect(400)
+        await request(app).post('/Portfolios').send({ ...newPortfolio, themes: [1, 2] }).expect(400)
     })
 })
 
@@ -74,6 +84,15 @@ describe('/Portfolios/:id', () => {
 
     it('PATCH returns 400 for invalid fields', async () => {
         await request(app).patch(`/Portfolios/${portfolio.id}`).send({ unknownField: 'x' }).expect(400)
+    })
+
+    it('PATCH returns 400 for invalid values', async () => {
+        await request(app).patch(`/Portfolios/${portfolio.id}`).send({ title: '' }).expect(400)
+        await request(app).patch(`/Portfolios/${portfolio.id}`).send({ themes: 'dark' }).expect(400)
+    })
+
+    it('PATCH returns 400 when trying to change "userId"', async () => {
+        await request(app).patch(`/Portfolios/${portfolio.id}`).send({ userId: 'someone-else' }).expect(400)
     })
 
     it('PATCH returns 404 for an unknown id', async () => {

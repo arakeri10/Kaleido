@@ -1,6 +1,6 @@
 const request = require('supertest')
 const assert = require('assert')
-const app = require('../src/index')
+const app = require('../src/app')
 const { UNKNOWN_ID, newPortfolio } = require('./helpers/fixtures')
 
 describe('/Portfolio/Themes?theme', () => {
