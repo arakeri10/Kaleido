@@ -31,7 +31,7 @@ const isValidUpdate = (body) => {
 const isAlreadyUsed = ({ username, email }) =>
     db.users.some(user => user.username === username || user.email === email)
 
-// Loads the user for every /:id route, or answers 404
+// Loads the user for every /:id route, or answers 404 -
 router.param('id', (req, res, next, id) => {
     req.user = db.users.find(user => user.id === id)
 
