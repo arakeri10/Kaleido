@@ -1,8 +1,8 @@
-console.log("Hello Node.js !")
+const app = require('./app')
 
-const http = require('http')
-const handles = require('./handles')
+const port = process.env.PORT || 8080
 
-http
-.createServer(handles.serverHandle)
-.listen(8080)
+app.listen(
+    port,
+    () => console.log(`server listening on ${port} at http://localhost:${port}`),
+)
