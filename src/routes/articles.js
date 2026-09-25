@@ -1,21 +1,12 @@
 const express = require('express')
-const db = require('../API/database')
+const db = require('../db/database')
 
 const router = express.Router()
 
 router.get('/:articleId', (req, res) => {
-    const articleId = req.params.articleId
-
-    const article = db.articles.find(
-        article => article.id === articleId
-    )
-
-    if(!article) {
-        return res.status(400).json({
-            error: 'Article not found'
-        })
-    }
-  res.json(articles)
+    const article = db.articles.find((a) => a.id === req.params.articleId)
+    if (!article) return res.status(404).json({ error: 'Article not found' })
+    res.json(article)
 })
 
 module.exports = router

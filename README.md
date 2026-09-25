@@ -19,16 +19,20 @@ src/
 ├── app.js              # express app: middleware + routers
 ├── routes/
 │   ├── index.js        # /, /hello
+│   ├── articles.js     # /articles/:articleId
 │   ├── portfolios.js   # /Portfolios, /Portfolios/:id
-│   └── themes.js       # /Portfolio/Themes?theme=
+│   ├── themes.js       # /Portfolio/Themes?theme=
+│   └── users.js        # /Users, /Users/:id
 ├── models/
-│   └── portfolio.js    # portfolio data access
+│   ├── portfolio.js    # portfolio validation + data access
+│   └── user.js         # user validation, password hashing + data access
 └── db/
     └── database.js     # in-memory data
 test/
 ├── app.test.js         # endpoint specification (I/O) + / tests
 ├── portfolio.test.js   # /Portfolios tests
 ├── theme.test.js       # /Portfolio/Themes tests
+├── users.test.js       # /Users tests
 └── helpers/
     └── fixtures.js     # shared test data
 ```

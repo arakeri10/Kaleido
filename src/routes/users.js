@@ -1,96 +1,41 @@
 const express = require('express')
-const crypto = require('crypto')
-const db = require('../API/database')
+const User = require('../models/user')
 
 const router = express.Router()
 
-const REQUIRED_FIELDS = ['username', 'email', 'password']
-const UPDATABLE_FIELDS = ['username', 'email', 'name', 'password']
-
-const hashPassword = (password) => {
-    const salt = crypto.randomBytes(16).toString('hex')
-    const hash = crypto.scryptSync(password, salt, 64).toString('hex')
-    return `${salt}:${hash}`
-}
-
-// Never send the password back
-const toPublic = ({ password, ...user }) => user
-
-const isNonEmptyString = (value) => typeof value === 'string' && value.trim() !== ''
-
-const isValidCreation = (body) =>
-    REQUIRED_FIELDS.every(field => isNonEmptyString(body[field]))
-
-const isValidUpdate = (body) => {
-    const fields = Object.keys(body)
-    return fields.length > 0 && fields.every(field =>
-        UPDATABLE_FIELDS.includes(field) && isNonEmptyString(body[field])
-    )
-}
-
-const isAlreadyUsed = ({ username, email }) =>
-    db.users.some(user => user.username === username || user.email === email)
-
-// Loads the user for every /:id route, or answers 404 -
+// runs before every route with :id, loads the user into req.user
 router.param('id', (req, res, next, id) => {
-    req.user = db.users.find(user => user.id === id)
-
-    if (!req.user) {
-        return res.status(404).json({ error: 'User not found' })
-    }
+    req.user = User.findById(id)
+    if (!req.user) return res.status(404).json({ error: 'User not found' })
     next()
 })
 
 router.get('/', (req, res) => {
-    res.json(db.users.map(toPublic))
+    res.json(User.findAll().map(User.toPublic))
 })
 
 router.post('/', (req, res) => {
-    const body = req.body || {}
-
-    if (!isValidCreation(body)) {
-        return res.status(400).json({ error: 'username, email and password are required' })
-    }
-    if (isAlreadyUsed(body)) {
-        return res.status(409).json({ error: 'Username or email already used' })
-    }
-
-    const { username, email, name, password } = body
-    const user = {
-        id: crypto.randomUUID(),
-        username,
-        email,
-        name,
-        password: hashPassword(password)
-    }
-    db.users.push(user)
-
-    res.status(201).json(toPublic(user))
+    const body = req.body ?? {}
+    const error = User.validate(body)
+    if (error) return res.status(400).json({ error })
+    if (User.isAlreadyUsed(body)) return res.status(409).json({ error: 'Username or email already used' })
+    res.status(201).json(User.toPublic(User.create(body)))
 })
 
 router.get('/:id', (req, res) => {
-    res.json(toPublic(req.user))
-})
-
-router.delete('/:id', (req, res) => {
-    db.users.splice(db.users.indexOf(req.user), 1)
-    res.status(204).end()
+    res.json(User.toPublic(req.user))
 })
 
 router.patch('/:id', (req, res) => {
-    const updates = req.body || {}
+    const updates = req.body ?? {}
+    const error = User.validate(updates, { partial: true })
+    if (error) return res.status(400).json({ error })
+    res.json(User.toPublic(User.update(req.user, updates)))
+})
 
-    if (!isValidUpdate(updates)) {
-        return res.status(400).json({ error: 'Invalid fields' })
-    }
-
-    const { password, ...fields } = updates
-    Object.assign(req.user, fields)
-    if (password) {
-        req.user.password = hashPassword(password)
-    }
-
-    res.json(toPublic(req.user))
+router.delete('/:id', (req, res) => {
+    User.remove(req.user)
+    res.sendStatus(204)
 })
 
 module.exports = router
