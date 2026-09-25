@@ -18,5 +18,6 @@ const db = {
             author: 'Bob McLaren'
         },
         // ...
-    ]
+    ],
+
 }

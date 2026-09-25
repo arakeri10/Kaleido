@@ -16,13 +16,21 @@ app.get('/', function (req, res) {
     // GET
 })
 
+// GET /hello?name=John
+app.get('/hello', function (req, res) {
+    res.send("Hello " + req.query.name)
+})
+
 app.post('/', (req, res) => {
-    // POST
+    console.log(req.body)
+    res.sendStatus(200)
 })
 
 app.put('/', function (req, res) {
-    // PUT
+    console.log(req.body)
+    res.sendStatus(200)
 })
 app.delete('/', (req, res) => {
-    // DELETE
+    console.log(req.url)
+    res.sendStatus(200)
 })
