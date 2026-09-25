@@ -1,6 +1,6 @@
 /**
  * ---------------------------------------------------------------
- * Endpoints I/O (Input = request, Output = response)
+ * Endpoints I/O (Input = request, Output = response) -
  * ---------------------------------------------------------------
  *
  * Portfolio object:
