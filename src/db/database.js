@@ -19,5 +19,17 @@ const db = {
         },
         // ...
     ],
-
+    portfolios: [
+        {
+            id: '3f2b8c1e-5a4d-4e7f-9c6b-1d2e3f4a5b6c',
+            title: 'My portfolio',
+            description: 'Description of the portfolio.',
+            themes: ['dark', 'minimal'],
+            userId: '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d',
+            createdAt: '04/10/2022'
+        },
+        // ...
+    ],
 }
+
+module.exports = db
