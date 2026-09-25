@@ -17,8 +17,7 @@ router.post('/', (req, res) => {
     const { theme } = req.query
     const portfolio = Portfolio.findById(req.body?.portfolioId)
     if (!portfolio) return res.status(404).json({ error: 'Portfolio not found' })
-    if (!portfolio.themes.includes(theme)) portfolio.themes.push(theme)
-    res.status(201).json(portfolio)
+    res.status(201).json(Portfolio.addTheme(portfolio, theme))
 })
 
 router.delete('/', (req, res) => {
@@ -27,8 +26,7 @@ router.delete('/', (req, res) => {
     if (!portfolio || !portfolio.themes.includes(theme)) {
         return res.status(404).json({ error: 'Portfolio or theme not found' })
     }
-    portfolio.themes = portfolio.themes.filter((t) => t !== theme)
-    res.json(portfolio)
+    res.json(Portfolio.removeTheme(portfolio, theme))
 })
 
 module.exports = router
