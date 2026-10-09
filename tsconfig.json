@@ -22,12 +22,11 @@
         "name": "next"
       }
     ],
-    "baseUrl": "src/",
     "paths": {
-      "@/styles/*": ["styles/*"],
-      "@/components/*": ["components/*"],
-      "@/public/*": ["public/*"],
-      "@/utils/*": ["utils/*"],
+      "@/styles/*": ["./styles/*"],
+      "@/components/*": ["./components/*"],
+      "@/public/*": ["./public/*"],
+      "@/utils/*": ["./utils/*"],
     }
   },
   "include": [
