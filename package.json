@@ -4,9 +4,11 @@
   "description": "",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
-    "test": "mocha test"
+    "start": "next start",
+    "dev": "next dev",
+    "build": "next build",
+    "test": "mocha --recursive --exit",
+    "lint": "eslint"
   },
   "repository": {
     "type": "git",
@@ -19,11 +21,17 @@
   },
   "homepage": "https://github.com/arakeri10/ece-webtech-107#readme",
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "next": "^16.4.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@types/node": "26.6.4",
+    "@types/react": "19.3.0",
     "mocha": "^12.0.2",
     "nodemon": "^3.1.14",
-    "supertest": "^7.3.0"
+    "supertest": "^7.3.0",
+    "typescript": "7.0.2"
   }
 }
