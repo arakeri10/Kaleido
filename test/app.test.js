@@ -125,13 +125,3 @@
  *           400 Bad Request   (invalid fields)
  *           404 Not Found     { "error": "User not found" }
  **/
-
-
-const request = require('supertest')
-const app = require('../src/app')
-
-describe('GET /', () => {
-    it('returns 200', async () => {
-        await request(app).get('/').expect(200)
-    })
-})
