@@ -1,4 +1,4 @@
-import { React } from "next/dist/server/route-modules/app-page/vendored/rsc/entrypoints"
+import type { ReactNode } from "react"
 import "./globals.css";
 
 export default function RootLayout({
