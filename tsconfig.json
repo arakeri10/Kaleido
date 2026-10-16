@@ -22,12 +22,22 @@
         "name": "next"
       }
     ],
+    "baseUrl": "./",
     "paths": {
-      "@/styles/*": ["./styles/*"],
-      "@/components/*": ["./components/*"],
-      "@/public/*": ["./public/*"],
-      "@/utils/*": ["./utils/*"],
-    }
+      "@/styles/*": [
+        "styles/*"
+      ],
+      "@/components/*": [
+        "components/*"
+      ],
+      "@/public/*": [
+        "public/*"
+      ],
+      "@/utils/*": [
+        "utils/*"
+      ]
+    },
+    "strictNullChecks": true
   },
   "include": [
     "next-env.d.ts",
