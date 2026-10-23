@@ -22,19 +22,18 @@
         "name": "next"
       }
     ],
-    "baseUrl": "./",
     "paths": {
       "@/styles/*": [
-        "styles/*"
+        "./styles/*"
       ],
       "@/components/*": [
-        "components/*"
+        "./components/*"
       ],
       "@/public/*": [
-        "public/*"
+        "./public/*"
       ],
       "@/utils/*": [
-        "utils/*"
+        "./utils/*"
       ]
     },
     "strictNullChecks": true
