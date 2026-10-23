@@ -1,27 +1,23 @@
-// app/portfolios/page.tsx
-import Link from "next/link"
-import { connection } from "next/server"
-import { getPortfolios } from "@/utils/portfolios"
+// app/dashboard/page.tsx
+import { Suspense } from "react";
+import { connection } from "next/server";
+import Portfolios from "./Portfolios";
+import Stats from "./Stats";
 
-export default async function PortfoliosPage() {
-  // SSR : la page est rendue à chaque requête pour afficher une liste à jour
-  await connection()
-  const portfolios = await getPortfolios()
-
+export default async function DashboardPage() {
+  await connection();
   return (
-    <>
-      <h1 className="text-2xl font-bold">Portfolios</h1>
+    <main>
+      <h1>Dashboard</h1>
+      <p>Bienvenue sur ton espace personnel !</p>
 
-      <ul className="mt-4 space-y-2">
-        {portfolios.map((portfolio) => (
-          <li key={portfolio.id}>
-            <Link href={`/portfolios/${portfolio.id}`} className="underline">
-              {portfolio.name}
-            </Link>{" "}
-            — {portfolio.owner}
-          </li>
-        ))}
-      </ul>
-    </>
-  )
+      <Suspense fallback={<p>Chargement des portfolios...</p>}>
+        <Portfolios />
+      </Suspense>
+
+      <Suspense fallback={<p>Chargement des statistiques...</p>}>
+        <Stats />
+      </Suspense>
+    </main>
+  );
 }
