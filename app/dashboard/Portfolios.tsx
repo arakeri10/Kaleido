@@ -1,11 +1,11 @@
+import Link from "next/link";
+import { getPortfolios } from "@/utils/portfolios";
+
 export default async function Portfolios() {
-  // Simulation d'un appel à la base de données
+  // Simulation d'un appel lent à la base de données (pour voir le streaming)
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  const portfolios = [
-    { id: 1, name: "Portfolio développeur" },
-    { id: 2, name: "Portfolio photographe" },
-  ];
+  const portfolios = await getPortfolios();
 
   return (
     <section>
@@ -14,7 +14,7 @@ export default async function Portfolios() {
       <ul>
         {portfolios.map((portfolio) => (
           <li key={portfolio.id}>
-            {portfolio.name}
+            <Link href={`/portfolios/${portfolio.id}`}>{portfolio.name}</Link>
           </li>
         ))}
       </ul>
