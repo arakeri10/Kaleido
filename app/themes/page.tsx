@@ -1,10 +1,10 @@
 // app/themes/page.tsx
 import Link from "next/link"
-import { getTheme } from "@/utils/themes"
+import { getThemes } from "@/utils/themes"
 
 // SSG : aucune donnée dynamique, la page est générée une seule fois au build
 export default async function ThemesPage() {
-  const themes = await getTheme()
+  const themes = await getThemes()
 
   return (
     <>

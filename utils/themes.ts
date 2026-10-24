@@ -32,10 +32,10 @@ const themes: Theme[] = [
   },
 ]
 
-export async function getTheme(): Promise<Theme[]> {
+export async function getThemes(): Promise<Theme[]> {
   return themes
 }
 
-export async function getPortfolio(id: string): Promise<Theme | undefined> {
-  return themes.find((theme) => theme.slug === id)
+export async function getTheme(slug: string): Promise<Theme | undefined> {
+  return themes.find((theme) => theme.slug === slug)
 }
