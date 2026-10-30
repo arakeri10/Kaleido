@@ -26,7 +26,7 @@ export default async function PortfolioPage({
 
   return (
     <div>
-      <h1>{user.name}</h1>
+      <h1 className="wt-title">{user.name}</h1>
       <p>{user.job}</p>
       <p>{user.bio}</p>
 
@@ -42,7 +42,7 @@ export default async function PortfolioPage({
         </ul>
       )}
 
-      <Link href="/users">Retour aux utilisateurs</Link>
+      <Link href="/users" className="text-accent hover:underline">Retour aux utilisateurs</Link>
     </div>
   )
 }

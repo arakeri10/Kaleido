@@ -5,5 +5,5 @@ export default async function PortfolioPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  return <h1>Portfolio {id}</h1>
+  return <h1 className="wt-title">Portfolio {id}</h1>
 }

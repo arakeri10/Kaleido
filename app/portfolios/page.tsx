@@ -1,4 +1,4 @@
 // app/portfolios/page.tsx
 export default function PortfoliosPage() {
-  return <h1 className="text-2xl font-bold">Portfolios</h1>
+  return <h1 className="wt-title">Portfolios</h1>
 }
