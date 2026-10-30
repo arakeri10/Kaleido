@@ -22,6 +22,19 @@ describe('GET /', () => {
     it('returns 200 and an html page', async () => {
         await request(server).get('/').expect('Content-Type', /html/).expect(200)
     })
+
+    it('shows the 3 most liked portfolios only', async () => {
+        const res = await request(server).get('/').expect(200)
+        for (const id of ['gaetane-1', 'raphael-1', 'aurelie-1']) {
+            assert.match(res.text, new RegExp(`href="/portfolios/${id}"`))
+        }
+        assert.doesNotMatch(res.text, /href="\/portfolios\/raphael-2"/)
+    })
+
+    it('links to the portfolio themes', async () => {
+        const res = await request(server).get('/').expect(200)
+        assert.match(res.text, /href="\/themes\/photo"/)
+    })
 })
 
 describe('GET /dashboard', () => {
