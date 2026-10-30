@@ -2,7 +2,7 @@ import Link from "next/link"
 
 export default function Header({ title }: { title: string }) {
     return (
-        <header className="bg-gray-900 text-white p-4 flex items-center justify-between">
+        <header className="bg-gray-500 text-white p-4 rounded-xl text-2xl font-bold flex items-center justify-between">
             <span className="text-xl font-bold">{title}</span>
             <nav className="flex gap-6">
                 <Link href="/">Home</Link>
