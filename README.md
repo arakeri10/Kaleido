@@ -1,40 +1,43 @@
 # ece-webtech-107
 
-Express API for portfolios.
+Next.js app for portfolios.
 
 ## Scripts
 
 ```bash
 npm install
-npm start      # start the server on http://localhost:8080 (PORT env var to change it)
-npm run dev    # start with nodemon (restarts on file change)
-npm test       # run the mocha + supertest tests
+npm run dev    # start the dev server on http://localhost:3000
+npm run build  # build for production
+npm start      # serve the production build on http://localhost:3000 (run npm run build first)
+npm test       # build, then run the mocha + supertest route tests
+npm run lint   # run ESLint
 ```
 
 ## Project structure
 
 ```
-src/
-├── index.js            # entry point: starts the HTTP server
-├── app.js              # express app: middleware + routers
-├── routes/
-│   ├── index.js        # /, /hello
-│   ├── articles.js     # /articles/:articleId
-│   ├── portfolios.js   # /Portfolios, /Portfolios/:id
-│   ├── themes.js       # /Portfolio/Themes?theme=
-│   └── users.js        # /Users, /Users/:id
-├── models/
-│   ├── portfolio.js    # portfolio validation + data access
-│   └── user.js         # user validation, password hashing + data access
-└── db/
-    └── database.js     # in-memory data
+app/
+├── layout.tsx              # root layout: Header + page content
+├── page.tsx                # /
+├── dashboard/page.tsx      # /dashboard
+├── portfolios/
+│   ├── page.tsx            # /portfolios
+│   └── [id]/page.tsx       # /portfolios/:id
+├── themes/
+│   ├── page.tsx            # /themes
+│   └── [theme]/page.tsx    # /themes/:theme
+└── users/
+    ├── page.tsx            # /users
+    └── [id]/page.tsx       # /users/:id
+components/
+└── Header.tsx              # site title + navigation links
+styles/
+└── globals.css             # Tailwind import
 test/
-├── app.test.js         # endpoint specification (I/O) + / tests
-├── portfolio.test.js   # /Portfolios tests
-├── theme.test.js       # /Portfolio/Themes tests
-├── users.test.js       # /Users tests
+├── routes.test.js          # route tests (mocha + supertest)
+├── app.test.js             # endpoint specification (I/O)
 └── helpers/
-    └── fixtures.js     # shared test data
+    └── fixtures.js         # shared test data
 ```
 
 The full input / output specification of every endpoint is in `test/app.test.js`.
