@@ -1,9 +1,15 @@
 // app/portfolios/[id]/page.tsx
-export default async function PortfolioPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
+import { notFound } from 'next/navigation'
+import { supabase } from '@/lib/supabase'
+
+export default async function PortfolioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  return <h1>Portfolio {id}</h1>
+  const { data: portfolio, error } = await supabase
+    .from('portfolios')
+    .select('*, profiles(name), themes(label)')   // jointures via les clés étrangères
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error || !portfolio) notFound()   // un id mal formé renvoie aussi une erreur → 404
+  return <h1>{portfolio.title}</h1>
 }
