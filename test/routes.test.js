@@ -2,6 +2,11 @@ const http = require('http')
 const assert = require('assert')
 const next = require('next')
 const request = require('supertest')
+const { UNKNOWN_ID } = require('./helpers/fixtures')
+
+// ids from supabase/seed.sql: the tests need a local Supabase started with this seed
+const portfolioId = (n) => `aaaaaaaa-0000-0000-0000-00000000000${n}`
+const AURELIE_ID = '11111111-1111-1111-1111-111111111111'
 
 // serves the built app: "npm test" runs "next build" first (see pretest in package.json)
 const app = next({ dev: false })
@@ -25,10 +30,10 @@ describe('GET /', () => {
 
     it('shows the 3 most liked portfolios only', async () => {
         const res = await request(server).get('/').expect(200)
-        for (const id of ['gaetane-1', 'raphael-1', 'aurelie-1']) {
-            assert.match(res.text, new RegExp(`href="/portfolios/${id}"`))
+        for (const n of [3, 4, 1]) {
+            assert.match(res.text, new RegExp(`href="/portfolios/${portfolioId(n)}"`))
         }
-        assert.doesNotMatch(res.text, /href="\/portfolios\/raphael-2"/)
+        assert.doesNotMatch(res.text, new RegExp(`href="/portfolios/${portfolioId(5)}"`))
     })
 
     it('links to the portfolio themes', async () => {
@@ -53,13 +58,16 @@ describe('GET /portfolios', () => {
 
 describe('GET /portfolios/:id', () => {
     it('returns 200 and the page of this portfolio', async () => {
-        const res = await request(server).get('/portfolios/42').expect('Content-Type', /html/).expect(200)
-        assert.strictEqual(heading(res), 'Portfolio 42')
+        const res = await request(server).get(`/portfolios/${portfolioId(1)}`).expect('Content-Type', /html/).expect(200)
+        assert.strictEqual(heading(res), 'Mes projets ECE')
     })
 
-    it('uses the id from the url', async () => {
-        const res = await request(server).get('/portfolios/abc').expect(200)
-        assert.strictEqual(heading(res), 'Portfolio abc')
+    it('returns 404 for an unknown portfolio', async () => {
+        await request(server).get(`/portfolios/${UNKNOWN_ID}`).expect(404)
+    })
+
+    it('returns 404 for a malformed id', async () => {
+        await request(server).get('/portfolios/abc').expect(404)
     })
 })
 
@@ -91,13 +99,16 @@ describe('GET /users', () => {
 
 describe('GET /users/:id', () => {
     it('returns 200 and the page of this user', async () => {
-        const res = await request(server).get('/users/7').expect('Content-Type', /html/).expect(200)
-        assert.strictEqual(heading(res), 'User 7')
+        const res = await request(server).get(`/users/${AURELIE_ID}`).expect('Content-Type', /html/).expect(200)
+        assert.strictEqual(heading(res), 'Aurélie Jolivet')
     })
 
-    it('uses the id from the url', async () => {
-        const res = await request(server).get('/users/abc').expect(200)
-        assert.strictEqual(heading(res), 'User abc')
+    it('returns 404 for an unknown user', async () => {
+        await request(server).get(`/users/${UNKNOWN_ID}`).expect(404)
+    })
+
+    it('returns 404 for a malformed id', async () => {
+        await request(server).get('/users/abc').expect(404)
     })
 })
 

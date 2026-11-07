@@ -1,7 +1,6 @@
 // app/page.tsx
 import Link from "next/link"
-import { users } from "./users/data"
-import { portfolioThemes } from "./themes/data"
+import { supabase } from "@/lib/supabase"
 
 const steps = [
   { title: "Create an account", text: "Sign up in a few seconds with your email or GitHub." },
@@ -9,12 +8,14 @@ const steps = [
   { title: "Share it", text: "Send one link to recruiters, clients or friends." },
 ]
 
-export default function Home() {
-  // every portfolio with its author, most liked first
-  const popularPortfolios = users
-    .flatMap((user) => user.portfolios.map((portfolio) => ({ ...portfolio, author: user.name })))
-    .sort((a, b) => b.likes - a.likes)
-    .slice(0, 3)
+export default async function Home() {
+  // the 3 most liked portfolios, with their author and theme
+  const { data: popularPortfolios } = await supabase
+    .from("portfolios")
+    .select("id, title, likes, profiles(name), themes(label)")
+    .order("likes", { ascending: false })
+    .limit(3)
+  const { data: portfolioThemes } = await supabase.from("themes").select("id, label")
 
   return (
     <div className="flex flex-col gap-20">
@@ -41,16 +42,16 @@ export default function Home() {
       <section className="flex flex-col gap-6">
         <h2 className="text-2xl font-semibold">Popular portfolios</h2>
         <ul className="grid gap-4 sm:grid-cols-3">
-          {popularPortfolios.map((portfolio) => (
+          {popularPortfolios?.map((portfolio) => (
             <li key={portfolio.id}>
               <Link href={`/portfolios/${portfolio.id}`}
                     className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-accent motion-reduce:transition-none">
                 <span className="font-label text-xs text-accent">
-                  {portfolioThemes.find((theme) => theme.id === portfolio.theme)?.label}
+                  {portfolio.themes?.label}
                 </span>
                 <span className="font-semibold">{portfolio.title}</span>
                 <span className="mt-auto flex justify-between text-sm text-muted">
-                  <span>{portfolio.author}</span>
+                  <span>{portfolio.profiles?.name}</span>
                   <span>♥ {portfolio.likes}</span>
                 </span>
               </Link>
@@ -62,7 +63,7 @@ export default function Home() {
       <section className="flex flex-col gap-6">
         <h2 className="text-2xl font-semibold">Browse by theme</h2>
         <ul className="flex flex-wrap gap-3">
-          {portfolioThemes.map((theme) => (
+          {portfolioThemes?.map((theme) => (
             <li key={theme.id}>
               <Link href={`/themes/${theme.id}`}
                     className="block rounded-full border border-line bg-surface px-4 py-1.5 font-label text-sm transition-colors duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none">

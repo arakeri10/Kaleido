@@ -1,12 +1,13 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { users } from "../data"
+import { supabase } from "@/lib/supabase"
 
 // ISR : permet de régénérer la fiche après 60 secondes.
 export const revalidate = 60
 
-export function generateStaticParams() {
-  return users.map((user) => ({
+export async function generateStaticParams() {
+  const { data: users } = await supabase.from("profiles").select("id")
+  return (users ?? []).map((user) => ({
     id: user.id,
   }))
 }
@@ -18,10 +19,14 @@ export default async function PortfolioPage({
 }) {
   const { id } = await params
 
-  const user = users.find((user) => user.id === id)
+  const { data: user, error } = await supabase
+    .from("profiles")
+    .select("name, job, bio, portfolios(id, title)")   // ses portfolios via portfolios.user_id
+    .eq("id", id)
+    .maybeSingle()
 
-  if (!user) {
-    notFound()
+  if (error || !user) {
+    notFound()   // un id mal formé renvoie aussi une erreur → 404
   }
 
   return (

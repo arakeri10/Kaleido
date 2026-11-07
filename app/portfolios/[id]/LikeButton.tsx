@@ -4,8 +4,8 @@
 import { useState } from "react"
 
 // Composant client : seul ce bouton est hydraté, le reste de la page reste statique
-export default function LikeButton() {
-  const [likes, setLikes] = useState(0)
+export default function LikeButton({ initialLikes }: { initialLikes: number }) {
+  const [likes, setLikes] = useState(initialLikes)
 
   return (
     <button
