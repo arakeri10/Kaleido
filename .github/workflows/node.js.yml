@@ -27,5 +27,8 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
     - run: npm ci
+    # local Supabase (Docker) with supabase/migrations + supabase/seed.sql, needed by the build and the tests
+    - run: npx supabase start
+    - run: npx supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | grep '^NEXT_PUBLIC_' | tr -d '"' >> "$GITHUB_ENV"
     - run: npm run build --if-present
     - run: npm test
