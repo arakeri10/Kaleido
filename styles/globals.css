@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Theme tokens: components use bg-page, text-ink, font-label, ...
+   and each [data-theme] block below gives them their values. */
+@theme inline {
+  --color-page: var(--theme-page);
+  --color-surface: var(--theme-surface);
+  --color-line: var(--theme-line);
+  --color-ink: var(--theme-ink);
+  --color-muted: var(--theme-muted);
+  --color-accent: var(--theme-accent);
+  --font-body: var(--theme-font-body);
+  --font-label: var(--theme-font-label);
+}
+
+[data-theme="console"] {
+  --theme-page: var(--color-zinc-950);
+  --theme-surface: var(--color-zinc-900);
+  --theme-line: var(--color-zinc-800);
+  --theme-ink: var(--color-zinc-100);
+  --theme-muted: var(--color-zinc-400);
+  --theme-accent: var(--color-amber-300);
+  --theme-font-body: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --theme-font-label: var(--font-jetbrains-mono), ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+[data-theme="cyan"] {
+  --theme-page: var(--color-slate-950);
+  --theme-surface: var(--color-slate-900);
+  --theme-line: var(--color-slate-800);
+  --theme-ink: var(--color-slate-100);
+  --theme-muted: var(--color-slate-400);
+  --theme-accent: var(--color-cyan-300);
+  --theme-font-body: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --theme-font-label: var(--font-jetbrains-mono), ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+[data-theme="bleu"] {
+  --theme-page: var(--color-slate-50);
+  --theme-surface: var(--color-white);
+  --theme-line: var(--color-slate-200);
+  --theme-ink: var(--color-slate-900);
+  --theme-muted: var(--color-slate-600);
+  --theme-accent: var(--color-indigo-700);
+  --theme-font-body: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --theme-font-label: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+/* Console and Cyan nuit mark the current page like a shell prompt */
+[data-theme="console"] nav [aria-current="page"]::before,
+[data-theme="cyan"] nav [aria-current="page"]::before {
+  content: "> ";
+}
+
+/* Bleu de travail underlines it instead */
+[data-theme="bleu"] nav [aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+@layer components {
+  .wt-title {
+    @apply text-3xl font-semibold mb-8;
+  }
+}

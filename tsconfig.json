@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2017",
+    "types": ["node"],
     "lib": [
       "dom",
       "dom.iterable",
@@ -23,11 +24,23 @@
       }
     ],
     "paths": {
-      "@/styles/*": ["./styles/*"],
-      "@/components/*": ["./components/*"],
-      "@/public/*": ["./public/*"],
-      "@/utils/*": ["./utils/*"],
-    }
+      "@/styles/*": [
+        "./styles/*"
+      ],
+      "@/components/*": [
+        "./components/*"
+      ],
+      "@/public/*": [
+        "./public/*"
+      ],
+      "@/utils/*": [
+        "./utils/*"
+      ],
+      "@/lib/*": [
+        "./lib/*"
+      ]
+    },
+    "strictNullChecks": true
   },
   "include": [
     "next-env.d.ts",
