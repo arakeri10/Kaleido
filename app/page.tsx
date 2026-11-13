@@ -8,6 +8,9 @@ const steps = [
   { title: "Share it", text: "Send one link to recruiters, clients or friends." },
 ]
 
+// ISR : régénérée au plus toutes les 60 secondes pour suivre les likes
+export const revalidate = 60
+
 export default async function Home() {
   // the 3 most liked portfolios, with their author and theme
   const { data: popularPortfolios } = await supabase
@@ -65,7 +68,7 @@ export default async function Home() {
         <ul className="flex flex-wrap gap-3">
           {portfolioThemes?.map((theme) => (
             <li key={theme.id}>
-              <Link href={`/themes/${theme.id}`}
+              <Link href={`/portfolios?theme=${theme.id}`}
                     className="block rounded-full border border-line bg-surface px-4 py-1.5 font-label text-sm transition-colors duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none">
                 {theme.label}
               </Link>
