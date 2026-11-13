@@ -157,6 +157,12 @@ describe('GET /login', () => {
         const res = await request(server).get('/login?error=oauth').expect(200)
         assert.match(res.text, /Sign-in failed or was cancelled/)
     })
+
+    it('shows the email and password form', async () => {
+        const res = await request(server).get('/login').expect(200)
+        assert.match(res.text, /type="email"/)
+        assert.match(res.text, /type="password"/)
+    })
 })
 
 describe('GET /auth/callback', () => {
