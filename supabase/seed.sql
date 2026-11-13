@@ -6,14 +6,26 @@ insert into public.themes (id, label) values
   ('art',     'Art'),
   ('fashion', 'Fashion');
 
--- Utilisateurs (app/users/data.ts)
-insert into public.profiles (id, name, job, bio) values
-  ('11111111-1111-1111-1111-111111111111', 'Aurélie Jolivet', 'SOC Analyst',
-   'I’m a SOC analyst focused on monitoring security alerts, investigating threats, and helping protect systems from cyberattacks.'),
-  ('22222222-2222-2222-2222-222222222222', 'Gaétane Bach', 'Designer',
-   'I’m a fashion designer creating clothing and collections for brands.'),
-  ('33333333-3333-3333-3333-333333333333', 'Raphaël Perroy', 'Dev Web',
-   'I’m a web developer building modern, responsive websites and applications.');
+-- Utilisateurs de démo : le trigger handle_new_user crée leur profil
+insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data,
+                        confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
+values
+    ('00000000-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'authenticated', 'authenticated',
+     'aurelie@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Aurélie Jolivet"}', '', '', '', '', now(), now()),
+    ('00000000-0000-0000-0000-000000000000', '22222222-2222-2222-2222-222222222222', 'authenticated', 'authenticated',
+     'gaetane@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Gaétane Bach"}', '', '', '', '', now(), now()),
+    ('00000000-0000-0000-0000-000000000000', '33333333-3333-3333-3333-333333333333', 'authenticated', 'authenticated',
+     'raphael@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Raphaël Perroy"}', '', '', '', '', now(), now());
+
+update public.profiles set job = 'SOC Analyst',
+                           bio = 'I’m a SOC analyst focused on monitoring security alerts, investigating threats, and helping protect systems from cyberattacks.'
+where id = '11111111-1111-1111-1111-111111111111';
+update public.profiles set job = 'Designer',
+                           bio = 'I’m a fashion designer creating clothing and collections for brands.'
+where id = '22222222-2222-2222-2222-222222222222';
+update public.profiles set job = 'Dev Web',
+                           bio = 'I’m a web developer building modern, responsive websites and applications.'
+where id = '33333333-3333-3333-3333-333333333333';
 
 -- Portfolios (reliés à leur auteur par user_id)
 insert into public.portfolios (id, user_id, theme_id, title, likes) values

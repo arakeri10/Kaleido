@@ -69,7 +69,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "bio"?: string | null,"created_at"?: string,"id"?: string,"job"?: string | null,"name": string
+                    "bio"?: string | null,"created_at"?: string,"id": string,"job"?: string | null,"name": string
                   }
                   Update: {
                     "bio"?: string | null,"created_at"?: string,"id"?: string,"job"?: string | null,"name"?: string
