@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { Database } from './database.types'   // généré par `npx supabase gen types typescript --local`
+import type { Database } from '../database.types'   // généré par `npx supabase gen types typescript --local`
 
 // SUPABASE_URL / SUPABASE_ANON_KEY sont lues au démarrage du serveur (image Docker, voir docker-compose.yml),
 // sinon on utilise les NEXT_PUBLIC_* (dev local avec .env.local, Vercel).
