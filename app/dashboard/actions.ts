@@ -28,3 +28,18 @@ export async function createPortfolio(_state: FormState, formData: FormData): Pr
     revalidatePath(`/users/${data.user_id}`)
     redirect("/dashboard")
 }
+
+// id is bound on the server (updatePortfolio.bind(null, id)); RLS updates the row only for its author
+export async function updatePortfolio(id: string, _state: FormState, formData: FormData): Promise<FormState> {
+    const portfolio = readPortfolio(formData)
+    if (!portfolio) return { error: "Give your portfolio a title (100 characters max) and a theme." }
+
+    const supabase = await createClient()
+    const { data, error } = await supabase.from("portfolios").update(portfolio).eq("id", id).select("user_id").maybeSingle()
+    if (error || !data) return { error: "The portfolio could not be saved. Please sign in again and retry." }
+
+    revalidatePath("/")
+    revalidatePath(`/portfolios/${id}`)
+    revalidatePath(`/users/${data.user_id}`)
+    redirect("/dashboard")
+}

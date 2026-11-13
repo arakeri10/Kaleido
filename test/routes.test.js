@@ -54,6 +54,12 @@ describe('GET /dashboard/new', () => {
     })
 })
 
+describe('GET /dashboard/:id/edit', () => {
+    it('redirects to /login when signed out', async () => {
+        await request(server).get(`/dashboard/${portfolioId(1)}/edit`).expect(307).expect('Location', /\/login$/)
+    })
+})
+
 describe('GET /portfolios', () => {
     it('returns 200 and the portfolios page', async () => {
         const res = await request(server).get('/portfolios').expect('Content-Type', /html/).expect(200)

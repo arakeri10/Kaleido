@@ -21,10 +21,14 @@ export default async function Portfolios({ userId }: { userId: string }) {
             ) : (
                 <ul className="divide-y divide-line">
                     {portfolios.map((portfolio) => (
-                        <li key={portfolio.id}>
+                        <li key={portfolio.id} className="flex items-center justify-between gap-4 py-2">
                             <Link href={`/portfolios/${portfolio.id}`}
-                                  className="block py-2 transition-colors duration-200 hover:text-accent motion-reduce:transition-none">
+                                  className="min-w-0 truncate transition-colors duration-200 hover:text-accent motion-reduce:transition-none">
                                 {portfolio.title}
+                            </Link>
+                            <Link href={`/dashboard/${portfolio.id}/edit`} aria-label={`Edit ${portfolio.title}`}
+                                  className="shrink-0 text-sm text-muted transition-colors duration-200 hover:text-accent motion-reduce:transition-none">
+                                Edit
                             </Link>
                         </li>
                     ))}
