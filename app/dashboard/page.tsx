@@ -6,13 +6,13 @@ import Stats from "./Stats";
 
 function CardSkeleton({ label }: { label: string }) {
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="mb-4 h-6 w-40 animate-pulse rounded bg-gray-200" />
+    <section className="rounded-2xl border border-line bg-surface p-6">
+      <div className="mb-4 h-6 w-40 animate-pulse rounded bg-line motion-reduce:animate-none" />
       <div className="space-y-3">
-        <div className="h-4 w-full animate-pulse rounded bg-gray-100" />
-        <div className="h-4 w-2/3 animate-pulse rounded bg-gray-100" />
+        <div className="h-4 w-full animate-pulse rounded bg-line motion-reduce:animate-none" />
+        <div className="h-4 w-2/3 animate-pulse rounded bg-line motion-reduce:animate-none" />
       </div>
-      <p className="mt-4 text-sm text-gray-400">{label}</p>
+      <p className="mt-4 text-sm text-muted">{label}</p>
     </section>
   );
 }
@@ -22,16 +22,16 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-        <p className="mt-1 text-gray-500">Bienvenue sur ton espace personnel !</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+        <p className="mt-1 text-muted">Welcome to your personal space!</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Suspense fallback={<CardSkeleton label="Chargement des portfolios..." />}>
+        <Suspense fallback={<CardSkeleton label="Loading portfolios..." />}>
           <Portfolios />
         </Suspense>
 
-        <Suspense fallback={<CardSkeleton label="Chargement des statistiques..." />}>
+        <Suspense fallback={<CardSkeleton label="Loading statistics..." />}>
           <Stats />
         </Suspense>
       </div>

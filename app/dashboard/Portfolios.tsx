@@ -8,13 +8,16 @@ export default async function Portfolios() {
   const { data: portfolios } = await supabase.from("portfolios").select("id, title");
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-lg font-semibold text-gray-900">Mes portfolios</h2>
+    <section className="rounded-2xl border border-line bg-surface p-6">
+      <h2 className="mb-4 text-lg font-semibold">My portfolios</h2>
 
-      <ul className="divide-y divide-gray-100">
+      <ul className="divide-y divide-line">
         {portfolios?.map((portfolio) => (
           <li key={portfolio.id}>
-            <Link href={`/portfolios/${portfolio.id}`}>{portfolio.title}</Link>
+            <Link href={`/portfolios/${portfolio.id}`}
+                  className="block py-2 transition-colors duration-200 hover:text-accent motion-reduce:transition-none">
+              {portfolio.title}
+            </Link>
           </li>
         ))}
       </ul>

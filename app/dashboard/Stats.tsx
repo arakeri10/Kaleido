@@ -8,20 +8,20 @@ export default async function Stats() {
   };
 
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-lg font-semibold text-gray-900">Statistiques</h2>
+    <section className="rounded-2xl border border-line bg-surface p-6">
+      <h2 className="mb-4 text-lg font-semibold">Statistics</h2>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-lg bg-gray-50 p-4">
-          <p className="text-sm text-gray-500">Nombre de vues</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">
-            {stats.views.toLocaleString("fr-FR")}
+        <div className="rounded-lg bg-page p-4">
+          <p className="text-sm text-muted">Views</p>
+          <p className="mt-1 text-2xl font-semibold">
+            {stats.views.toLocaleString("en-US")}
           </p>
         </div>
-        <div className="rounded-lg bg-gray-50 p-4">
-          <p className="text-sm text-gray-500">Nombre de visiteurs</p>
-          <p className="mt-1 text-2xl font-bold text-gray-900">
-            {stats.visitors.toLocaleString("fr-FR")}
+        <div className="rounded-lg bg-page p-4">
+          <p className="text-sm text-muted">Visitors</p>
+          <p className="mt-1 text-2xl font-semibold">
+            {stats.visitors.toLocaleString("en-US")}
           </p>
         </div>
       </div>
