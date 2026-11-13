@@ -118,6 +118,17 @@ describe('GET an unknown route', () => {
         await request(server).get('/unknown').expect(404)
     })
 
+    it('shows the custom 404 page', async () => {
+        const res = await request(server).get('/unknown').expect(404)
+        assert.strictEqual(heading(res), 'Page not found')
+    })
+
+    it('sends the custom 404 page when a page calls notFound()', async () => {
+        // rendered on demand (ISR), the 404 UI comes in the React payload, not as server HTML
+        const res = await request(server).get(`/portfolios/${UNKNOWN_ID}`).expect(404)
+        assert.match(res.text, /Page not found/)
+    })
+
     it('returns 404 for the removed /themes pages (replaced by /portfolios?theme=)', async () => {
         await request(server).get('/themes').expect(404)
         await request(server).get('/themes/photo').expect(404)
