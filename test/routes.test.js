@@ -36,9 +36,9 @@ describe('GET /', () => {
         assert.doesNotMatch(res.text, new RegExp(`href="/portfolios/${portfolioId(5)}"`))
     })
 
-    it('links to the portfolio themes', async () => {
+    it('links to the portfolios filtered by theme', async () => {
         const res = await request(server).get('/').expect(200)
-        assert.match(res.text, /href="\/themes\/photo"/)
+        assert.match(res.text, /href="\/portfolios\?theme=photo"/)
     })
 })
 
@@ -54,6 +54,26 @@ describe('GET /portfolios', () => {
         const res = await request(server).get('/portfolios').expect('Content-Type', /html/).expect(200)
         assert.strictEqual(heading(res), 'Portfolios')
     })
+
+    it('lists every portfolio without a filter', async () => {
+        const res = await request(server).get('/portfolios').expect(200)
+        for (const n of [1, 2, 3, 4, 5]) {
+            assert.match(res.text, new RegExp(`href="/portfolios/${portfolioId(n)}"`))
+        }
+    })
+
+    it('filters the portfolios by theme', async () => {
+        const res = await request(server).get('/portfolios?theme=fashion').expect(200)
+        assert.match(res.text, new RegExp(`href="/portfolios/${portfolioId(3)}"`))
+        assert.doesNotMatch(res.text, new RegExp(`href="/portfolios/${portfolioId(1)}"`))
+    })
+
+    it('shows a filter link for each theme', async () => {
+        const res = await request(server).get('/portfolios').expect(200)
+        for (const theme of ['tech', 'design', 'photo', 'art', 'fashion']) {
+            assert.match(res.text, new RegExp(`href="/portfolios\\?theme=${theme}"`))
+        }
+    })
 })
 
 describe('GET /portfolios/:id', () => {
@@ -68,25 +88,6 @@ describe('GET /portfolios/:id', () => {
 
     it('returns 404 for a malformed id', async () => {
         await request(server).get('/portfolios/abc').expect(404)
-    })
-})
-
-describe('GET /themes', () => {
-    it('returns 200 and the themes page', async () => {
-        const res = await request(server).get('/themes').expect('Content-Type', /html/).expect(200)
-        assert.strictEqual(heading(res), 'Themes')
-    })
-})
-
-describe('GET /themes/:theme', () => {
-    it('returns 200 and the page of this theme', async () => {
-        const res = await request(server).get('/themes/photo').expect('Content-Type', /html/).expect(200)
-        assert.strictEqual(heading(res), 'Thème photo')
-    })
-
-    it('uses the theme from the url', async () => {
-        const res = await request(server).get('/themes/photos').expect(200)
-        assert.strictEqual(heading(res), 'Thème photos')
     })
 })
 
@@ -116,11 +117,16 @@ describe('GET an unknown route', () => {
     it('returns 404', async () => {
         await request(server).get('/unknown').expect(404)
     })
+
+    it('returns 404 for the removed /themes pages (replaced by /portfolios?theme=)', async () => {
+        await request(server).get('/themes').expect(404)
+        await request(server).get('/themes/photo').expect(404)
+    })
 })
 
 describe('GET malformed routes', () => {
     it('returns 404 for an extra segment', async () => {
-        await request(server).get('/themes/photos/extra').expect(404)
+        await request(server).get(`/users/${AURELIE_ID}/extra`).expect(404)
     })
 
     it('returns 404 for the wrong case', async () => {
