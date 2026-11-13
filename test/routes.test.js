@@ -144,3 +144,23 @@ describe('GET malformed routes', () => {
         await request(server).get('/Portfolios').expect(404)
     })
 })
+
+describe('GET /login', () => {
+    it('shows the GitHub and Discord sign-in buttons', async () => {
+        const res = await request(server).get('/login').expect(200)
+        assert.strictEqual(heading(res), 'Sign in')
+        assert.match(res.text, /Continue with GitHub/)
+        assert.match(res.text, /Continue with Discord/)
+    })
+
+    it('shows an error after a failed sign-in', async () => {
+        const res = await request(server).get('/login?error=oauth').expect(200)
+        assert.match(res.text, /Sign-in failed or was cancelled/)
+    })
+})
+
+describe('GET /auth/callback', () => {
+    it('sends back to /login with an error when there is no code', async () => {
+        await request(server).get('/auth/callback').expect(307).expect('Location', /\/login\?error=oauth$/)
+    })
+})
