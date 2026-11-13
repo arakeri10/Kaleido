@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Portfolios from "./Portfolios";
 import Stats from "./Stats";
+import Link from "next/link";
 
 function CardSkeleton({ label }: { label: string }) {
     return (
@@ -27,9 +28,15 @@ export default async function DashboardPage() {
 
     return (
         <div className="mx-auto max-w-5xl">
-            <div className="mb-8">
-                <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
-                <p className="mt-1 text-muted">Welcome to your personal space!</p>
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+                    <p className="mt-1 text-muted">Welcome to your personal space!</p>
+                </div>
+                <Link href="/dashboard/new"
+                      className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-page transition-opacity duration-200 hover:opacity-85 motion-reduce:transition-none">
+                    New portfolio
+                </Link>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
