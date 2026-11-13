@@ -43,7 +43,7 @@ export type Database = {
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description"?: string | null,"id"?: string,"likes"?: number,"theme_id": string,"title": string,"user_id": string
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"likes"?: number,"theme_id": string,"title": string,"user_id"?: string
                   }
                   Update: {
                     "created_at"?: string,"description"?: string | null,"id"?: string,"likes"?: number,"theme_id"?: string,"title"?: string,"user_id"?: string
