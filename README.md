@@ -13,15 +13,19 @@
 - **Next.js 16** (App Router, Server Components, Suspense streaming, ISR)
 - **React 19** + **TypeScript**
 - **Tailwind CSS 4**
-- **Supabase** (Auth + Database): planned, not integrated yet
-- **Mocha + Supertest**: route tests, run in GitHub Actions on every push / PR to `main`
+- **Supabase** (Database integrated, Auth planned)
+- **Mocha + Supertest**: route tests, run in GitHub Actions on every push / PR to `main` and `develops`
+- **Docker**: image published on Docker Hub from `main`, Docker Compose stack with a self-hosted Supabase
 
 ### Run Locally
 
-Prerequisites: Node.js 24 or later, npm.
+Prerequisites: Node.js 24 or later, npm, Docker (for the local Supabase).
 
 ```bash
 npm install
+npx supabase start   # local Supabase in Docker, with supabase/migrations and supabase/seed.sql
+# write the local URL and key to .env.local
+npx supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | grep '^NEXT_PUBLIC_' > .env.local
 npm run dev    # start the dev server on http://localhost:3000
 npm run build  # build for production
 npm start      # serve the production build on http://localhost:3000 (run npm run build first)
@@ -29,16 +33,30 @@ npm test       # build, then run the mocha + supertest route tests
 npm run lint   # run ESLint
 ```
 
+### Run with Docker
+
+The whole stack (the app and a self-hosted Supabase: Postgres, PostgREST, Auth, Studio, API gateway) runs with Docker Compose. The migrations and the seed are applied on the first start.
+
+```bash
+cp .env.example .env
+sh docker/supabase/generate-keys.sh --update-env   # new secrets and API keys in .env
+docker compose up --build -d
+```
+
+- App: http://localhost:3000
+- Supabase Studio: http://localhost:8000 (`DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` from `.env`)
+- Stop: `docker compose down`, reset the data: `docker compose down -v`
+
+The image published on Docker Hub (`<user>/kaleido`) reads its Supabase URL and key at startup (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+
 ### Pages
 
 | Route              | Content                                                    | Rendering         |
 | ------------------ | ---------------------------------------------------------- | ----------------- |
-| `/`                | Landing page: pitch, popular portfolios, themes, steps     | SSG               |
+| `/`                | Landing page: pitch, popular portfolios, themes, steps     | ISR               |
 | `/dashboard`       | Personal space: my portfolios and statistics               | SSR + Streaming   |
-| `/portfolios`      | List of all portfolios                                     | SSR               |
+| `/portfolios`      | List of all portfolios, filterable by theme (`?theme=`)    | SSR               |
 | `/portfolios/[id]` | Portfolio details with a like button                       | ISR + Hydration   |
-| `/themes`          | Catalog of portfolio categories (in progress)              | SSG               |
-| `/themes/[theme]`  | Portfolios of one category (in progress)                   | SSG + Hydration   |
 | `/users`           | List of users                                              | SSR               |
 | `/users/[id]`      | Public user profile with their portfolios                  | ISR               |
 | `/login`           | Sign in page (placeholder until Supabase Auth)             | -                 |
@@ -53,9 +71,6 @@ app/
 ├── portfolios/
 │   ├── page.tsx            # /portfolios
 │   └── [id]/page.tsx       # /portfolios/:id
-├── themes/
-│   ├── page.tsx            # /themes
-│   └── [theme]/page.tsx    # /themes/:theme
 └── users/
     ├── page.tsx            # /users
     └── [id]/page.tsx       # /users/:id
@@ -69,6 +84,9 @@ supabase/
 ├── config.toml             # local Supabase config
 ├── migrations/             # database schema and RLS policies (versioned)
 └── seed.sql                # dummy rows loaded by `supabase db reset`
+docker/supabase/            # self-hosted Supabase config used by docker-compose.yml
+Dockerfile                  # production image of the app
+docker-compose.yml          # app + self-hosted Supabase
 test/
 ├── routes.test.js          # route tests (mocha + supertest)
 ├── app.test.js             # endpoint specification (I/O)
@@ -133,9 +151,9 @@ The reasons behind each rendering strategy are detailed in `docs/RENDERING.md`.
 ### Search & Filtering
 
 - [ ] Search implemented
-- [ ] Filter implemented, available options: by category (planned, through `/themes/[theme]`)
+- [x] Filter implemented, available options: by category, on `/portfolios?theme=tech`
 
-**Notes**: Each portfolio has a category (Tech, Design, Photo, Art, Fashion). The `/themes/[theme]` routes exist, but they don't filter the list yet.
+**Notes**: Each portfolio has a category (Tech, Design, Photo, Art, Fashion), stored in the Supabase `themes` table. The `/portfolios` page shows one filter link per category and filters the list on the server. The category links of the home page open this filtered list.
 
 **Self-Evaluation:**: Not started.
 

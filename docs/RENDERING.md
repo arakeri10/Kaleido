@@ -6,13 +6,11 @@ Ce document décrit la stratégie de rendu choisie pour chaque route de l'applic
 
 | Route              | Stratégie          | Justification                                                                  |
 | ------------------ | ------------------ | ------------------------------------------------------------------------------ |
-| `/` — Accueil      | SSG                | Page statique, générée à l'avance pour optimiser les performances              |
+| `/` — Accueil      | ISR                | Page statique régénérée toutes les 60 s pour suivre les portfolios les plus likés |
 | `/dashboard`       | SSR + Streaming    | Données personnelles actualisées et chargement progressif des statistiques     |
 | `/dashboard/editor`| CSR                | Éditeur entièrement interactif, rendu côté client                              |
-| `/portfolios`      | SSR                | Afficher la liste actualisée des portfolios disponibles                        |
+| `/portfolios`      | SSR                | Afficher la liste actualisée des portfolios, filtrée par thème (`?theme=`)     |
 | `/portfolios/[id]` | ISR + Hydration    | Portfolio public rapide et optimisé pour le SEO, avec des interactions         |
-| `/themes`          | SSG                | Catalogue de thèmes prédéfinis, rarement modifié                               |
-| `/themes/[theme]`  | SSG + Hydration    | Présentation d'un thème avec une prévisualisation interactive                  |
 | `/users`           | SSR                | Afficher la liste actualisée des utilisateurs                                  |
 | `/users/[id]`      | ISR                | Profil public mis en cache et régénéré périodiquement                          |
 
