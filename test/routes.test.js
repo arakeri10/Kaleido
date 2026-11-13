@@ -43,9 +43,8 @@ describe('GET /', () => {
 })
 
 describe('GET /dashboard', () => {
-    it('returns 200 and the dashboard page', async () => {
-        const res = await request(server).get('/dashboard').expect('Content-Type', /html/).expect(200)
-        assert.strictEqual(heading(res), 'Dashboard')
+    it('redirects to /login when signed out', async () => {
+        await request(server).get('/dashboard').expect(307).expect('Location', /\/login$/)
     })
 })
 
