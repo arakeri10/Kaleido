@@ -43,3 +43,15 @@ export async function updatePortfolio(id: string, _state: FormState, formData: F
     revalidatePath(`/users/${data.user_id}`)
     redirect("/dashboard")
 }
+
+// id is bound on the server (deletePortfolio.bind(null, id)); RLS deletes the row only for its author
+export async function deletePortfolio(id: string): Promise<FormState> {
+    const supabase = await createClient()
+    const { data, error } = await supabase.from("portfolios").delete().eq("id", id).select("user_id").maybeSingle()
+    if (error || !data) return { error: "The portfolio could not be deleted. Please sign in again and retry." }
+
+    revalidatePath("/")
+    revalidatePath(`/portfolios/${id}`)
+    revalidatePath(`/users/${data.user_id}`)
+    redirect("/dashboard")
+}
