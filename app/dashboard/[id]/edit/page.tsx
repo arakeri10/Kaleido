@@ -14,7 +14,7 @@ export default async function EditPortfolioPage({ params }: { params: Promise<{ 
     // only the author can edit: someone else's portfolio, or an unknown id, is a 404
     const { data: portfolio } = await supabase
         .from("portfolios")
-        .select("title, description, theme_id")
+        .select("title, description, theme_id, github_repo")
         .eq("id", id)
         .eq("user_id", data.claims.sub)
         .maybeSingle()

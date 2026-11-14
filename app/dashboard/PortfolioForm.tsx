@@ -9,7 +9,7 @@ type Props = {
     themes: { id: string; label: string }[]
     action: (state: FormState, formData: FormData) => Promise<FormState>
     submitLabel: string
-    portfolio?: { title: string; description: string | null; theme_id: string }
+    portfolio?: { title: string; description: string | null; theme_id: string; github_repo: string | null }
 }
 
 // shared by the create and edit pages; works without JavaScript too: the form posts to the Server Action
@@ -34,6 +34,15 @@ export default function PortfolioForm({ themes, action, submitLabel, portfolio }
                         <option key={theme.id} value={theme.id}>{theme.label}</option>
                     ))}
                 </select>
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+                GitHub repository <span className="text-muted">(optional)</span>
+                <input name="github_repo" maxLength={200} defaultValue={portfolio?.github_repo ?? ""}
+                       placeholder="owner/repository or https://github.com/owner/repository"
+                       aria-describedby="github-repo-hint" className={fieldClass}/>
+                <span id="github-repo-hint" className="text-xs text-muted">
+                    A public repository: yours, a teammate&apos;s or an organization&apos;s.
+                </span>
             </label>
 
             {state?.error && <p role="alert" className="rounded-lg border border-line bg-surface px-4 py-3 text-sm">{state.error}</p>}

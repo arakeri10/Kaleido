@@ -1,7 +1,9 @@
 // app/portfolios/[id]/page.tsx
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import LikeButton from "./LikeButton"
+import PortfolioRepo, { PortfolioRepoSkeleton } from "./PortfolioRepo"
 
 // ISR : la page est mise en cache puis régénérée au plus toutes les 60 secondes
 export const revalidate = 60
@@ -28,6 +30,13 @@ export default async function PortfolioPage({ params }: { params: Promise<{ id: 
       <p className="mt-2">Par {portfolio.profiles?.name} · thème {portfolio.themes?.label}</p>
       {portfolio.description && <p className="mt-2">{portfolio.description}</p>}
       <LikeButton initialLikes={portfolio.likes} />
+
+      {/* API externe : dépôt GitHub public lié au portfolio (facultatif) */}
+      {portfolio.github_repo && (
+        <Suspense fallback={<PortfolioRepoSkeleton />}>
+          <PortfolioRepo repo={portfolio.github_repo} />
+        </Suspense>
+      )}
     </section>
   )
 }

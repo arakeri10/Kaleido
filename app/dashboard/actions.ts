@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { getGithubRepo, parseGithubRepo } from "@/lib/github"
 
 export type FormState = { error: string } | null
 
@@ -15,12 +16,29 @@ function readPortfolio(formData: FormData) {
     return { title, description: description || null, theme_id }
 }
 
+// optional public repository: "owner/repo" or a GitHub URL, checked with the GitHub API
+async function readGithubRepo(formData: FormData): Promise<{ value: string | null } | { error: string }> {
+    const input = String(formData.get("github_repo") ?? "").trim()
+    if (!input) return { value: null }
+
+    const fullName = parseGithubRepo(input)
+    if (!fullName) return { error: "Enter the repository as owner/repository or as a github.com link." }
+
+    const result = await getGithubRepo(fullName, true)
+    if (result.status === "ok") return { value: result.repo.fullName }   // GitHub's own case
+    if (result.status === "not_found") return { error: `The repository ${fullName} does not exist or is private.` }
+    // GitHub unavailable or rate limited: the format is valid, the portfolio page shows the repository later
+    return { value: fullName }
+}
+
 export async function createPortfolio(_state: FormState, formData: FormData): Promise<FormState> {
     const portfolio = readPortfolio(formData)
     if (!portfolio) return { error: "Give your portfolio a title (100 characters max) and a theme." }
+    const githubRepo = await readGithubRepo(formData)
+    if ("error" in githubRepo) return githubRepo
 
     const supabase = await createClient()
-    const { data, error } = await supabase.from("portfolios").insert(portfolio).select("user_id").single()
+    const { data, error } = await supabase.from("portfolios").insert({ ...portfolio, github_repo: githubRepo.value }).select("user_id").single()
     if (error) return { error: "The portfolio could not be created. Please sign in again and retry." }
 
     // ISR pages that list portfolios: the home page and the author's profile
@@ -33,9 +51,11 @@ export async function createPortfolio(_state: FormState, formData: FormData): Pr
 export async function updatePortfolio(id: string, _state: FormState, formData: FormData): Promise<FormState> {
     const portfolio = readPortfolio(formData)
     if (!portfolio) return { error: "Give your portfolio a title (100 characters max) and a theme." }
+    const githubRepo = await readGithubRepo(formData)
+    if ("error" in githubRepo) return githubRepo
 
     const supabase = await createClient()
-    const { data, error } = await supabase.from("portfolios").update(portfolio).eq("id", id).select("user_id").maybeSingle()
+    const { data, error } = await supabase.from("portfolios").update({ ...portfolio, github_repo: githubRepo.value }).eq("id", id).select("user_id").maybeSingle()
     if (error || !data) return { error: "The portfolio could not be saved. Please sign in again and retry." }
 
     revalidatePath("/")
