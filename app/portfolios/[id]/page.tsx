@@ -53,7 +53,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ id: 
         ? <p className="max-w-2xl whitespace-pre-line break-words">{portfolio.description}</p>
         : <p className="text-muted">No description yet.</p>}
 
-      <LikeButton initialLikes={portfolio.likes} />
+        <LikeButton portfolioId={portfolio.id} initialLikes={portfolio.likes} />
 
       {/* API externe : dépôt GitHub public lié au portfolio (facultatif) */}
       {portfolio.github_repo && (
