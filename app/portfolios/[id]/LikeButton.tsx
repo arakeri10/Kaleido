@@ -11,9 +11,10 @@ export default function LikeButton({ initialLikes }: { initialLikes: number }) {
     <button
       type="button"
       onClick={() => setLikes(likes + 1)}
-      className="mt-4 rounded bg-gray-900 px-4 py-2 text-white"
+      aria-label={`Like this portfolio (${likes} likes)`}
+      className="self-start rounded-full border border-line bg-surface px-4 py-2 text-sm transition-colors duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
     >
-      ♥ {likes}
+      <span aria-hidden="true">♥</span> {likes}
     </button>
   )
 }
