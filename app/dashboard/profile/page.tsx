@@ -6,11 +6,14 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { MAX_FEATURED_REPOS, sameLogin } from "@/lib/github"
+import { loadError } from "@/lib/errors"
 import ProfileField from "./ProfileField"
 import OwnReposPicker, { OwnReposPickerSkeleton } from "./OwnReposPicker"
 import { addFeaturedRepo, removeFeaturedRepo, updateGithubUsername } from "./actions"
 
 const cardClass = "flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6"
+
+export const metadata = { title: "Profile settings" }
 
 export default async function ProfileSettingsPage() {
     const supabase = await createClient()
@@ -18,12 +21,14 @@ export default async function ProfileSettingsPage() {
     if (!data) redirect("/login")
     const userId = data.claims.sub
 
-    const { data: profile } = await supabase
+    const { data: profile, error } = await supabase
         .from("profiles")
         .select("github_username, github_login, featured_repos(id, repo)")
         .eq("id", userId)
         .order("created_at", { referencedTable: "featured_repos" })
         .maybeSingle()
+    // without the profile the settings would look empty: show the error page instead
+    if (error) throw loadError("your profile", error)
 
     const username = profile?.github_username ?? null
     const login = profile?.github_login ?? null
