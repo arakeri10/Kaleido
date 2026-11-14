@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Portfolios from "./Portfolios";
 import Stats from "./Stats";
+import GithubCard from "./GithubCard";
 import Link from "next/link";
 
 function CardSkeleton({ label }: { label: string }) {
@@ -33,10 +34,16 @@ export default async function DashboardPage() {
                     <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
                     <p className="mt-1 text-muted">Welcome to your personal space!</p>
                 </div>
-                <Link href="/dashboard/new"
-                      className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-page transition-opacity duration-200 hover:opacity-85 motion-reduce:transition-none">
-                    New portfolio
-                </Link>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Link href="/dashboard/profile"
+                          className="rounded-full border border-line bg-surface px-5 py-2 text-sm transition-colors duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none">
+                        Profile settings
+                    </Link>
+                    <Link href="/dashboard/new"
+                          className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-page transition-opacity duration-200 hover:opacity-85 motion-reduce:transition-none">
+                        New portfolio
+                    </Link>
+                </div>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
@@ -46,6 +53,10 @@ export default async function DashboardPage() {
 
                 <Suspense fallback={<CardSkeleton label="Loading statistics..." />}>
                     <Stats userId={userId} />
+                </Suspense>
+
+                <Suspense fallback={<CardSkeleton label="Loading GitHub settings..." />}>
+                    <GithubCard userId={userId} />
                 </Suspense>
             </div>
         </div>
