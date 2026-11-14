@@ -54,6 +54,12 @@ describe('GET /dashboard/new', () => {
     })
 })
 
+describe('GET /dashboard/profile', () => {
+    it('redirects to /login when signed out', async () => {
+        await request(server).get('/dashboard/profile').expect(307).expect('Location', /\/login$/)
+    })
+})
+
 describe('GET /dashboard/:id/edit', () => {
     it('redirects to /login when signed out', async () => {
         await request(server).get(`/dashboard/${portfolioId(1)}/edit`).expect(307).expect('Location', /\/login$/)
