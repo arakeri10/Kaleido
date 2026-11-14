@@ -1,6 +1,8 @@
 import { signInWithProvider } from "./actions"
 import EmailForm from "./EmailForm"
 
+export const metadata = { title: "Sign in" }
+
 const buttonClass =
     "w-full rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold transition-colors duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none"
 

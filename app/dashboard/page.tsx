@@ -7,6 +7,8 @@ import Stats from "./Stats";
 import GithubCard from "./GithubCard";
 import Link from "next/link";
 
+export const metadata = { title: "Dashboard" };
+
 function CardSkeleton({ label }: { label: string }) {
     return (
         <section className="rounded-2xl border border-line bg-surface p-6">

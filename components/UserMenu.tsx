@@ -34,7 +34,7 @@ export default function UserMenu() {
     if (!ready) return null
 
     if (!email) {
-        return <Link href="/login" className={pillClass}>Login</Link>
+        return <Link href="/login" className={pillClass}>Sign in</Link>
     }
 
     return (
@@ -42,7 +42,7 @@ export default function UserMenu() {
             <Link href="/dashboard" title="Dashboard" className="max-w-48 truncate text-sm text-muted hover:text-accent">
                 {email}
             </Link>
-            <button type="button" onClick={signOut} className={pillClass}>Logout</button>
+            <button type="button" onClick={signOut} className={pillClass}>Sign out</button>
         </div>
     )
 }

@@ -1,8 +1,8 @@
 // Themes offered by the selector. Each id matches a [data-theme="..."] block in styles/globals.css.
 export const themes = [
     { id: "console", label: "Console" },
-    { id: "cyan", label: "Cyan nuit" },
-    { id: "bleu", label: "Bleu de travail" },
+    { id: "cyan", label: "Night Cyan" },
+    { id: "bleu", label: "Work Blue" },
 ] as const
 
 export type ThemeId = (typeof themes)[number]["id"]
