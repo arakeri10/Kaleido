@@ -35,18 +35,38 @@ export type Database = {
                     "created_at"?: string,"email"?: string,"id"?: never,"message"?: string,"name"?: string
                   }
                   Relationships: [
-                    
+
                   ]
-                },"portfolios": {
+                },"featured_repos": {
                   Row: {
-                    "created_at": string,"description": string | null,"id": string,"likes": number,"theme_id": string,"title": string,"user_id": string
+                    "created_at": string,"id": number,"repo": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description"?: string | null,"id"?: string,"likes"?: number,"theme_id": string,"title": string,"user_id"?: string
+                    "created_at"?: string,"id"?: never,"repo": string,"user_id"?: string
                   }
                   Update: {
-                    "created_at"?: string,"description"?: string | null,"id"?: string,"likes"?: number,"theme_id"?: string,"title"?: string,"user_id"?: string
+                    "created_at"?: string,"id"?: never,"repo"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "featured_repos_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portfolios": {
+                  Row: {
+                    "created_at": string,"description": string | null,"github_repo": string | null,"id": string,"likes": number,"theme_id": string,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"github_repo"?: string | null,"id"?: string,"likes"?: number,"theme_id": string,"title": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"github_repo"?: string | null,"id"?: string,"likes"?: number,"theme_id"?: string,"title"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -65,14 +85,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "bio": string | null,"created_at": string,"id": string,"job": string | null,"name": string
+                    "bio": string | null,"created_at": string,"github_login": string | null,"github_username": string | null,"id": string,"job": string | null,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bio"?: string | null,"created_at"?: string,"id": string,"job"?: string | null,"name": string
+                    "bio"?: string | null,"created_at"?: string,"github_login"?: string | null,"github_username"?: string | null,"id": string,"job"?: string | null,"name": string
                   }
                   Update: {
-                    "bio"?: string | null,"created_at"?: string,"id"?: string,"job"?: string | null,"name"?: string
+                    "bio"?: string | null,"created_at"?: string,"github_login"?: string | null,"github_username"?: string | null,"id"?: string,"job"?: string | null,"name"?: string
                   }
                   Relationships: [
                     
