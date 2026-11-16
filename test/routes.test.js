@@ -6,7 +6,7 @@ const { UNKNOWN_ID } = require('./helpers/fixtures')
 
 // ids from supabase/seed.sql: the tests need a local Supabase started with this seed
 const portfolioId = (n) => `aaaaaaaa-0000-0000-0000-00000000000${n}`
-const AURELIE_ID = '11111111-1111-1111-1111-111111111111'
+const ALEX_ID = '11111111-1111-1111-1111-111111111111'
 
 // serves the built app: "npm test" runs "next build" first (see pretest in package.json)
 const app = next({ dev: false })
@@ -117,8 +117,8 @@ describe('GET /users', () => {
 
 describe('GET /users/:id', () => {
     it('returns 200 and the page of this user', async () => {
-        const res = await request(server).get(`/users/${AURELIE_ID}`).expect('Content-Type', /html/).expect(200)
-        assert.strictEqual(heading(res), 'Aurélie Jolivet')
+        const res = await request(server).get(`/users/${ALEX_ID}`).expect('Content-Type', /html/).expect(200)
+        assert.strictEqual(heading(res), 'Alex Martin')
     })
 
     it('returns 404 for an unknown user', async () => {
@@ -154,7 +154,7 @@ describe('GET an unknown route', () => {
 
 describe('GET malformed routes', () => {
     it('returns 404 for an extra segment', async () => {
-        await request(server).get(`/users/${AURELIE_ID}/extra`).expect(404)
+        await request(server).get(`/users/${ALEX_ID}/extra`).expect(404)
     })
 
     it('returns 404 for the wrong case', async () => {

@@ -6,16 +6,16 @@ insert into public.themes (id, label) values
   ('art',     'Art'),
   ('fashion', 'Fashion');
 
--- Utilisateurs de démo : le trigger handle_new_user crée leur profil
+-- Utilisateurs de démo fictifs (aucune donnée réelle) : le trigger handle_new_user crée leur profil
 insert into auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data,
                         confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
 values
     ('00000000-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111', 'authenticated', 'authenticated',
-     'aurelie@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Aurélie Jolivet"}', '', '', '', '', now(), now()),
+     'alex.martin@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Alex Martin"}', '', '', '', '', now(), now()),
     ('00000000-0000-0000-0000-000000000000', '22222222-2222-2222-2222-222222222222', 'authenticated', 'authenticated',
-     'gaetane@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Gaétane Bach"}', '', '', '', '', now(), now()),
+     'camille.durand@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Camille Durand"}', '', '', '', '', now(), now()),
     ('00000000-0000-0000-0000-000000000000', '33333333-3333-3333-3333-333333333333', 'authenticated', 'authenticated',
-     'raphael@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Raphaël Perroy"}', '', '', '', '', now(), now());
+     'sacha.laurent@example.com', '{"provider":"email","providers":["email"]}', '{"full_name":"Sacha Laurent"}', '', '', '', '', now(), now());
 
 update public.profiles set job = 'SOC Analyst',
                            bio = 'I’m a SOC analyst focused on monitoring security alerts, investigating threats, and helping protect systems from cyberattacks.'
