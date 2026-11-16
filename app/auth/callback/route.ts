@@ -4,8 +4,13 @@ import { createClient } from "@/lib/supabase/server"
 // GitHub / Discord send the user back here through Supabase with ?code=...
 // Exchanging the code sets the session cookies.
 export async function GET(request: NextRequest) {
-    const { searchParams, origin } = new URL(request.url)
+    const { searchParams, origin: serverOrigin } = new URL(request.url)
     const code = searchParams.get("code")
+    // Behind a reverse proxy (Caddy in docker-compose.yml), request.url holds the app's own address
+    // (localhost:3000): the address the browser used comes in X-Forwarded-Host (with its port).
+    const forwardedHost = request.headers.get("x-forwarded-host")
+    const proto = request.headers.get("x-forwarded-proto") ?? "https"
+    const origin = forwardedHost ? `${proto}://${forwardedHost}` : serverOrigin
 
     if (code) {
         const supabase = await createClient()
