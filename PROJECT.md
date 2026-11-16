@@ -4,7 +4,9 @@
   - Gaëtane Bach - gaetanebach
   - Aurélie Jolivet - aureliejlvt
   - Raphaël Perroy - arakeri10
-- **Deployed URL:** Not deployed yet
+- **Deployed URL:** [TODO: Vercel URL] (not deployed yet)
+
+> Technical details: [docs/AUTH.md](./docs/AUTH.md) and [docs/RENDERING.md](./docs/RENDERING.md). Installation and user guide: [README.md](./README.md).
 
 ---
 
@@ -14,13 +16,26 @@
 
 *Provide a few screenshots or a short animated GIF demonstrating some of the key features of your application.*
 
-[INSERT SCREENSHOTS/GIFS HERE]
+**Pitch.** Kaleido lets anyone create a portfolio in minutes, share it with a single link, and discover what other creators are building, with their GitHub projects.
 
-- **Landing page** with a hero section, the 3 most liked portfolios, links by category and a "How it works" section.
-- **Responsive header and navigation**: the active page is highlighted.
-- **Color theme switcher** in the footer (Console, Cyan nuit, Bleu de travail). The choice is saved in `localStorage` and applied before the first paint, so the page never flashes the default theme.
-- **Dashboard** with cards and loading skeletons while data is streamed in.
-- **Accessibility**: keyboard support (Escape, focus handling), ARIA attributes, `motion-reduce` variants on animations.
+| Feature | Screenshot |
+| ------- | ---------- |
+| Home page (popular portfolios, browse by theme) | [TODO: screenshot to add] |
+| Portfolio list with theme filters | [TODO: screenshot to add] |
+| Sign-in page (email, GitHub, Discord) | [TODO: screenshot to add] |
+| Dashboard | [TODO: screenshot to add] |
+| Create / edit a portfolio | [TODO: screenshot to add] |
+| Portfolio page (like button, GitHub repository) and public profile | [TODO: screenshot or GIF to add] |
+
+<!-- Suggested location: docs/screenshots/, then for example ![Home page](./docs/screenshots/home.png) -->
+
+- **Responsive UI** with Tailwind CSS, and navigation that highlights the current page.
+- **Header that follows the session**: "Sign in" for visitors, the user's email + "Sign out" for signed-in users.
+- **Color theme switcher** (3 themes), saved in `localStorage`.
+- **Loading and error states**: skeletons, error pages with "Try again", custom 404 page.
+- **Accessibility**: keyboard support, ARIA attributes, reduced motion.
+
+**Limit:** the like button only adds 1 on screen. The like is not saved.
 
 ---
 
@@ -28,53 +43,64 @@
 
 ### Authentication
 
-- [ ] Sign-up implemented
-- [ ] Sign-in implemented
-- [ ] Sign-out implemented
-- [ ] The UI updates based on user state
+- [x] Sign-up implemented
+- [x] Sign-in implemented
+- [x] Sign-out implemented
+- [x] The UI updates based on user state
 
-**Notes**: A `/login` page exists as a placeholder. Supabase Auth (GitHub OAuth preferred) has not been integrated yet.
+**Notes**: Supabase Auth with `@supabase/ssr` (session stored in cookies, refreshed by `proxy.ts`).
 
-**Self-Evaluation:**: Not started.
+- Email + password: `app/login/EmailForm.tsx`.
+- GitHub and Discord OAuth: `app/login/actions.ts`, then the callback `app/auth/callback/route.ts`.
+- Sign-out and header: `components/UserMenu.tsx`.
+- A profile is created automatically for each new user (database trigger). `/dashboard` pages redirect to `/login` when signed out.
+
+**Self-Evaluation:**: Complete locally: the three sign-in methods work, and the session is checked on the server with `getClaims()`. What is missing: the production configuration (Supabase Cloud, OAuth apps) and password reset.
 
 ### CRUD Operations
 
 - **Main Resource:** Portfolios
-- [ ] Create
+- [x] Create
 - [x] Read
-- [ ] Update
-- [ ] Delete
+- [x] Update
+- [x] Delete
 
-**Notes**: Portfolios can be listed (`/portfolios`, `/dashboard`, home page) and viewed in detail (`/portfolios/[id]`). For now the data comes from mock files (`utils/portfolios.ts`, `app/users/data.ts`), not from a database.
+**Notes**:
 
-**Self-Evaluation:**: Read works on mock data. Create, Update and Delete will come with Supabase.
+- **Create**: `/dashboard/new` (title, description, theme, optional GitHub repository).
+- **Read**: `/`, `/portfolios`, `/portfolios/[id]`, `/users/[id]`, `/dashboard`.
+- **Update**: `/dashboard/[id]/edit`, only for the author.
+- **Delete**: on the edit page, with a confirmation.
+- All writes are Server Actions (`app/dashboard/actions.ts`), protected by RLS, followed by `revalidatePath`.
+
+**Self-Evaluation:**: Complete. The four operations work, with server-side validation, error messages and protection by RLS. Limit: the name, job and bio of a profile cannot be edited from the UI.
 
 ### Data Relationships
 
-- **Tables Involved:** Users and Portfolios (one user owns many portfolios)
-- [ ] Relationship implemented
+- **Tables Involved:** `profiles` → `portfolios` (one user, many portfolios), `themes` → `portfolios`, `profiles` → `featured_repos`, `auth.users` → `profiles` (1:1)
+- [x] Relationship implemented
 
-**Notes**: The relationship already exists in the mock data: each user has a list of portfolios, shown on their profile page (`/users/[id]`) and on the home page (portfolio + author). It is not a database relationship yet.
+**Notes**: Real foreign keys: `portfolios.user_id` → `profiles.id`, `portfolios.theme_id` → `themes.id`, `featured_repos.user_id` → `profiles.id` and `profiles.id` → `auth.users.id` (with `on delete cascade`). The joins are used in the queries, for example `.select("id, title, profiles(name), themes(label)")`.
 
-**Self-Evaluation:**: Modeled in the mock data, still to be created in Supabase.
+**Self-Evaluation:**: Complete. The relationships are used both for display (author, theme, a user's portfolios) and for security (ownership checked by RLS).
 
 ### Search & Filtering
 
 - [ ] Search implemented
-- [x] Filter implemented, available options: by category, on `/portfolios?theme=tech`
+- [x] Filter implemented, available options: by theme (Tech, Design, Photo, Art, Fashion) on `/portfolios?theme=<id>`
 
-**Notes**: Each portfolio has a category (Tech, Design, Photo, Art, Fashion), stored in the Supabase `themes` table. The `/portfolios` page shows one filter link per category and filters the list on the server. The category links of the home page open this filtered list.
+**Notes**: One link per theme on `/portfolios`, filtered on the server. There is no search by title.
 
-**Self-Evaluation:**: Not started.
+**Self-Evaluation:**: Partial. The theme filter works and is tested, but the title search is not implemented.
 
 ### External API Integration
 
-- **API Used:** None yet
-- **Data fetched:** -
+- **API Used:** GitHub REST API (<https://docs.github.com/en/rest>)
+- **Data fetched:** public repositories (name, description, language, stars, last update), a user's repositories, and the number of commits of a user in a repository
 
-**Notes**:
+**Notes**: Calls are made on the server only (`lib/github.ts`) and cached for 1 hour, because of the limit of 60 requests/hour. The data is shown on the portfolio page (linked repository), on the public profile (featured repositories with an "Owner" / "Contributor" badge) and in the profile settings. GitHub errors (unknown repository, rate limit) show a message without breaking the page.
 
-**Self-Evaluation:**: Not started.
+**Self-Evaluation:**: Complete. The API has a real role in the product, inputs are validated and errors are handled. Limit: without a token, the quota is low.
 
 ---
 
@@ -84,34 +110,49 @@
 
 *Provide a screenshot of your Supabase Table Editor or a text description of your tables and relationships.*
 
-[INSERT SCHEMA SCREENSHOT HERE]
+[TODO: screenshot of the Supabase Table Editor or Schema Visualizer]
 
-**Notes**: Planned schema, based on the current mock data:
+**Notes**: Schema built by `supabase/migrations/`, demo data in `supabase/seed.sql`.
 
-- `users`: `id`, `name`, `job`, `bio`
-- `portfolios`: `id`, `user_id` (→ `users.id`), `title`, `description`, `theme`, `likes`
+| Table | Role | Main columns |
+| ----- | ---- | ------------ |
+| `profiles` | user profile | `id` (→ `auth.users`), `name`, `job`, `bio`, `github_username`, `github_login` |
+| `themes` | portfolio categories | `id`, `label` |
+| `portfolios` | main resource | `id`, `user_id` (→ `profiles`), `theme_id` (→ `themes`), `title`, `description`, `likes`, `github_repo` |
+| `featured_repos` | GitHub repositories shown on a profile | `id`, `user_id` (→ `profiles`), `repo` |
+| `contacts` | contact messages (not used by the app yet) | `id`, `name`, `email`, `message` |
 
-**Self-Evaluation:**: The database is not created yet.
+**Self-Evaluation:**: Solid. A small, normalized schema, versioned in migrations, with foreign keys, constraints and a trigger.
 
 ### Row Level Security (RLS)
 
 *Provide a screenshot of the **Supabase Authentication > Policies** dashboard showing your active policies. This is mandatory.*
 
-[INSERT RLS DASHBOARD SCREENSHOT HERE]
+[TODO: mandatory screenshot of the RLS policies from Supabase Cloud (Authentication > Policies)]
 
-**Notes**: Not configured yet. Planned policies: anyone can read portfolios, only the owner can create, edit or delete their own.
+**Notes**: RLS is enabled on every table.
 
-**Self-Evaluation:**: Not started.
+| Table | Read | Write |
+| ----- | ---- | ----- |
+| `portfolios` | everyone | insert / update / delete only if `auth.uid() = user_id` |
+| `profiles` | everyone | update own profile only |
+| `featured_repos` | everyone | insert / delete own rows only |
+| `themes` | everyone | nobody |
+| `contacts` | nobody | insert only |
+
+In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` is filled automatically with `auth.uid()`. Details: [docs/AUTH.md](./docs/AUTH.md#5-security).
+
+**Self-Evaluation:**: Solid: public data is readable by everyone, and each user can only change their own data. The policies are not on Supabase Cloud yet, so the screenshot can only be taken after `npx supabase db push`.
 
 ### Server vs. Client Components
 
 *Identify one significant Server Component and one Client Component in your app.*
 
 **Server Component:** `app/dashboard/page.tsx`
-    - *Why?* It renders on the server for every request (`connection()`) and streams its slow parts: the portfolios and stats sections load inside `<Suspense>`, so the page shows right away with skeletons, then fills in.
+    - *Why?* It checks the session on the server and loads the user's private data (portfolios, stats, GitHub card) in three `<Suspense>` blocks that stream in with skeletons. No data request goes through the browser.
 
-**Client Component:** `app/portfolios/[id]/LikeButton.tsx`
-    - *Why?* It needs React state (`useState`) and an `onClick` handler. Only this button is hydrated, the rest of the portfolio page stays static (ISR). `components/ThemeSwitcher.tsx` is another example: it reads `localStorage` and listens to keyboard and click events.
+**Client Component:** `components/UserMenu.tsx`
+    - *Why?* It listens to the session in the browser to show "Sign in" or "Sign out". If the root layout read the session on the server, every page would become dynamic and lose ISR.
 
 ---
 
@@ -119,32 +160,39 @@
 
 *This section must be completed **individually** by each team member.*
 
+<!--
+Reminders, delete once answered:
+Proudest Achievement: feature you are proudest of, hardest problem, what you learned.
+What Would You Improve?: e.g. real likes, title search, deployment, password reset.
+Course Feedback: what you liked, what could be improved.
+-->
+
 ### Proudest Achievement
 
 *What is the technically most difficult or most polished feature you built?*
 
-Gaëtane Bach: [Your answer here]
+Gaëtane Bach: [TODO: your answer here]
 
-Aurélie Jolivet: [Your answer here]
+Aurélie Jolivet: The GitHub integration (`lib/github.ts`, linked repository on a portfolio, featured repositories on the profile, profile settings). The hardest part was trust: a GitHub username typed by a user proves nothing, so I added a `github_login` column that only the database trigger fills from the GitHub sign-in. Column privileges stop users from writing it, and a profile is shown as "verified" only when both values match. I also had to deal with the 60 requests/hour limit of the API (1-hour cache) and handle every failure case without breaking the page. I learned how RLS and column privileges work together, how Next.js caching works, and when to use Server or Client Components. I also set up the first Supabase backend (migrations, seed, RLS) and the loading and error states of the app.
 
-Raphaël Perroy: [Your answer here]
+Raphaël Perroy: [TODO: your answer here]
 
 ### What Would You Improve?
 
 *If you had more time, what would you add or improve in your project?*
 
-Gaëtane Bach: [Your answer here]
+Gaëtane Bach: [TODO: your answer here]
 
-Aurélie Jolivet: [Your answer here]
+Aurélie Jolivet: For now our portfolios feel rather empty: they only have a title, a description, a theme and a GitHub repository, and there is no way to add images. My main improvement would be to let users upload photos to their portfolios, for example with Supabase Storage and RLS policies so that only the owner can add or delete their images. A portfolio is above all something visual, so this would make Kaleido feel much more like a real product.
 
-Raphaël Perroy: [Your answer here]
+Raphaël Perroy: [TODO: your answer here]
 
 ### Course Feedback (Bonus)
 
 *What did you enjoy about this course? What could be improved for next year?*
 
-Gaëtane Bach: [Your answer here]
+Gaëtane Bach: [TODO: your answer here]
 
-Aurélie Jolivet: [Your answer here]
+Aurélie Jolivet: I really enjoyed this course. I understood many web concepts that we had not covered in ING2. I also liked writing the multiple-choice questions for the final exam ourselves: it made me read the course every week. One idea for next year: during the review session, the questions could be given to all the students so that everyone answers them live. It would be a direct practice for the exam, and we would feel more involved, as it is easy to get distracted during a video call.
 
-Raphaël Perroy: [Your answer here]
+Raphaël Perroy: [TODO: your answer here]
