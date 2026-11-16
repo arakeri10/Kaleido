@@ -1,108 +1,195 @@
 # Kaleido
 
-> A platform where anyone can create a portfolio in minutes, share it with a single link, and browse what other creators are building.
+> Create a portfolio in minutes, share it with a single link, and discover what other creators are building.
 
-- **Self-evaluation:** [PROJECT.md](./PROJECT.md)
-- **Design notes:** [architecture](./docs/ARCHITECTURE.md), [rendering strategies](./docs/RENDERING.md), [authentication](./docs/AUTH.md)
+Kaleido is a portfolio platform built for the ECE Web Technologies 2026 course. Visitors browse portfolios and creator profiles, and filter them by theme. Signed-in users create, edit and delete their own portfolios, link them to public GitHub repositories, and choose the GitHub projects shown on their public profile.
 
-### Tech Stack
+- **Team:** Gaëtane Bach (gaetanebach), Aurélie Jolivet (aureliejlvt), Raphaël Perroy (arakeri10)
+- **Live URL:** not deployed yet ([TODO: Vercel URL], see [Deployment](#deployment))
+- **Self-evaluation (ECE criteria):** [PROJECT.md](./PROJECT.md)
 
-- **Next.js 16** (App Router, Server Components, Suspense streaming, ISR)
-- **React 19** + **TypeScript**
-- **Tailwind CSS 4**
-- **Supabase** (Database integrated, Auth planned)
-- **Mocha + Supertest**: route tests, run in GitHub Actions on every push / PR to `main` and `develops`
-- **Docker**: image published on Docker Hub from `main`, Docker Compose stack with a self-hosted Supabase
+## Features
 
-### Run Locally
+| Status | Feature |
+| ------ | ------- |
+| ✅ | Sign up / sign in with **email + password**, **GitHub** or **Discord** (Supabase Auth), sign out |
+| ✅ | Header that follows the session (Sign in ↔ email + Sign out), private dashboard with redirect to `/login` |
+| ✅ | **Portfolio CRUD** from the dashboard: create, edit, delete (with confirmation) |
+| ✅ | Portfolio list **filtered by theme** (`/portfolios?theme=tech`) |
+| ✅ | Public profiles with their portfolios and **featured GitHub repositories** (GitHub REST API), with an "Owner" / "Contributor" badge checked on GitHub |
+| ✅ | Dashboard with my portfolios, statistics (portfolios, likes received) and GitHub settings |
+| ✅ | Row Level Security: everyone can read, only the owner can write |
+| ✅ | Loading skeletons, error pages with "Try again", custom 404, color theme switcher (saved in the browser) |
+| ⚠️ Partial | **Likes**: the button adds 1 on screen only. The like is not saved and needs no account |
+| ❌ Not implemented | Search by title, password reset, editing name / job / bio from the UI |
+| ❌ Not done | Production deployment (Vercel + Supabase Cloud) |
 
-Prerequisites: Node.js 24 or later, npm, Docker (for the local Supabase).
+## Tech Stack
+
+| Technology | Role in Kaleido |
+| ---------- | --------------- |
+| **Next.js 16** (App Router) | routing, layouts, Server and Client Components, Server Actions, ISR / SSR / streaming, `proxy.ts` for the session |
+| **React 19** | UI components, `useActionState` for the forms |
+| **TypeScript** | typed code, database types generated from the schema (`lib/database.types.ts`) |
+| **Tailwind CSS 4** | all the styling, with color themes as CSS variables (`styles/globals.css`) |
+| **Supabase** | Auth (email, GitHub, Discord) and the PostgreSQL database, queried with `@supabase/supabase-js` |
+| **`@supabase/ssr`** | Supabase session stored in cookies, shared by the server and the browser |
+| **PostgreSQL** | tables, foreign keys, trigger and RLS policies, versioned in `supabase/migrations/` |
+| **GitHub REST API** | public repository data shown on portfolios and profiles (`lib/github.ts`) |
+| **Mocha + Supertest** | route tests (`test/routes.test.js`) against a production build |
+| **GitHub Actions** | CI on `main` and `develops`: lint, local Supabase, build, tests, Docker image (`.github/workflows/node.js.yml`) |
+| **Docker** | optional: app image (`Dockerfile`) and a full stack with self-hosted Supabase (`docker-compose.yml`) |
+| **Vercel** | planned hosting, not set up yet |
+
+## Prerequisites
+
+- **Node.js 24** (the CI runs on Node 24 and 26) and **npm** (the repository uses `package-lock.json`)
+- **Git**
+- **Docker Desktop**, running: the local Supabase runs in Docker
+- **Supabase CLI**: already a dev dependency, used with `npx supabase …`, nothing to install globally
+- *Optional, to test OAuth locally:* a GitHub account (for an OAuth App) and a Discord account (for an application in the Discord Developer Portal)
+
+## Local Installation
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/arakeri10/ece-webtech-107.git
+cd ece-webtech-107
+
+# 2. Install the dependencies
 npm install
-npx supabase start   # local Supabase in Docker, with supabase/migrations and supabase/seed.sql
-# write the local URL and key to .env.local
+
+# 3. (optional) OAuth secrets for GitHub / Discord sign-in, see docs/AUTH.md
+#    Create a git-ignored .env file with GITHUB_CLIENT_ID, GITHUB_SECRET, DISCORD_CLIENT_ID, DISCORD_SECRET
+
+# 4. Start the local Supabase (Docker).
+#    On the first start, it applies supabase/migrations/ and loads supabase/seed.sql
+npx supabase start
+
+# 5. Write the local Supabase URL and publishable key to .env.local (Git Bash, macOS or Linux shell)
 npx supabase status -o env --override-name api.url=NEXT_PUBLIC_SUPABASE_URL --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | grep '^NEXT_PUBLIC_' > .env.local
-npm run dev    # start the dev server on http://localhost:3000
-npm run build  # build for production
-npm start      # serve the production build on http://localhost:3000 (run npm run build first)
-npm test       # build, then run the mocha + supertest route tests
-npm run lint   # run ESLint
+
+# 6. Start the Next.js dev server
+npm run dev
 ```
 
-### Run with Docker
+Then open **<http://127.0.0.1:3000>**. That is the `site_url` configured in Supabase; `http://localhost:3000` also works, but stay on the same host for an OAuth sign-in.
 
-The whole stack (the app and a self-hosted Supabase: Postgres, PostgREST, Auth, Studio, API gateway) runs with Docker Compose. The migrations and the seed are applied on the first start.
+Useful commands:
+
+| Command | What it does |
+| ------- | ------------ |
+| `npx supabase db reset` | recreates the local database: all migrations + seed |
+| `npx supabase status` | shows the local URLs and keys (Studio: <http://127.0.0.1:54323>) |
+| `npx supabase stop` | stops the local Supabase |
+| `npm run build` / `npm start` | production build / serve it on port 3000 |
+| `npm test` | builds (`pretest`), then runs the Mocha + Supertest route tests. Needs the local Supabase with the seed |
+| `npm run lint` | ESLint |
+
+> On Windows without Git Bash, run `npx supabase status` and copy the API URL and the publishable key into `.env.local` by hand (see below).
+>
+> The demo users of the seed have no password: create your own account to sign in.
+
+### Run with Docker (optional)
+
+`docker-compose.yml` starts the app and a self-hosted Supabase (Postgres, Auth, PostgREST, Studio, API gateway) and applies the migrations and the seed on the first start:
 
 ```bash
 cp .env.example .env
 sh docker/supabase/generate-keys.sh --update-env   # new secrets and API keys in .env
-docker compose up --build -d
+docker compose up --build -d                        # app on http://localhost:3000, Studio on http://localhost:8000
 ```
 
-- App: http://localhost:3000
-- Supabase Studio: http://localhost:8000 (`DASHBOARD_USERNAME` / `DASHBOARD_PASSWORD` from `.env`)
-- Stop: `docker compose down`, reset the data: `docker compose down -v`
+Sign-in in this stack has not been tested, and GitHub / Discord are not configured in it (see [docs/AUTH.md](./docs/AUTH.md#7-known-limits)).
 
-The image published on Docker Hub (`<user>/kaleido`) reads its Supabase URL and key at startup (`SUPABASE_URL`, `SUPABASE_ANON_KEY`).
+## Environment Variables
 
-### User Guide
+Never commit real values. Every `.env*` file except `.env.example` is ignored by Git.
 
-*How to use Kaleido, step by step: the "Happy Path" of the demo (sign up → create content → interact).*
+| Name | Purpose | Required | Where |
+| ---- | ------- | -------- | ----- |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL of the Supabase API, e.g. `http://127.0.0.1:54321` locally | **Yes** | `.env.local` (dev, tests); Vercel (production, build + runtime); CI (from `supabase status`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public (publishable / anon) key of the Supabase project, e.g. `sb_publishable_xxxxxxxx` | **Yes** | same as above |
+| `GITHUB_CLIENT_ID`, `GITHUB_SECRET` | GitHub OAuth App, read by the Supabase CLI through `env(...)` in `supabase/config.toml` | Only for GitHub sign-in in local dev | git-ignored `.env` file. In production: Supabase dashboard, not Vercel |
+| `DISCORD_CLIENT_ID`, `DISCORD_SECRET` | Discord application, same mechanism | Only for Discord sign-in in local dev | same as above |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | runtime override used by the Docker image for public reads (`lib/supabase/index.ts`) | No | `docker-compose.yml` |
+| Other variables of `.env.example` (`POSTGRES_PASSWORD`, `JWT_SECRET`, `ANON_KEY`, …) | configuration of the self-hosted Supabase stack | Only for Docker Compose | `.env`, generated by `docker/supabase/generate-keys.sh` |
 
-1. [Sign up or sign in]
-2. [Create a portfolio]
-3. [Browse, filter and like portfolios]
+Example `.env.local` (placeholders):
 
-### Pages
-
-| Route              | Content                                                    | Rendering         |
-| ------------------ | ---------------------------------------------------------- | ----------------- |
-| `/`                | Landing page: pitch, popular portfolios, themes, steps     | ISR               |
-| `/dashboard`       | Personal space: my portfolios and statistics               | SSR + Streaming   |
-| `/portfolios`      | List of all portfolios, filterable by theme (`?theme=`)    | SSR               |
-| `/portfolios/[id]` | Portfolio details with a like button                       | ISR + Hydration   |
-| `/users`           | List of users                                              | SSR               |
-| `/users/[id]`      | Public user profile with their portfolios                  | ISR               |
-| `/login`           | Sign in page (placeholder until Supabase Auth)             | -                 |
-
-### Project Structure
-
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-local-publishable-key>
 ```
-app/
-├── layout.tsx              # root layout: Header + page content
-├── page.tsx                # /
-├── dashboard/page.tsx      # /dashboard
-├── portfolios/
-│   ├── page.tsx            # /portfolios
-│   └── [id]/page.tsx       # /portfolios/:id
-└── users/
-    ├── page.tsx            # /users
-    └── [id]/page.tsx       # /users/:id
-components/
-└── Header.tsx              # site title + navigation links
-styles/
-└── globals.css             # Tailwind import
+
+## User Guide
+
+The "happy path" of the demo: sign up → create a portfolio → interact.
+
+1. **Create an account.** Click **Sign in** in the header (or **Get started** on the home page). On `/login`, choose **Create an account** and enter your name, email and a password (6 characters minimum), or use **Continue with GitHub** / **Continue with Discord**. Your profile is created automatically.
+2. **Sign in.** On `/login`, use the **Sign in** tab with your email and password, or one of the OAuth buttons. You land on your dashboard, and the header shows your email and **Sign out**.
+3. **Explore portfolios.** **Portfolios** in the header lists every portfolio, most liked first. Open one to see its description, author, theme and linked GitHub repository. **Users** lists the creators; a profile shows their portfolios and featured repositories.
+4. **Filter portfolios.** On `/portfolios`, click a theme (Tech, Design, Photo, Art, Fashion) or **All**. The theme links on the home page and on a portfolio page open the same filtered list.
+5. **Create a portfolio.** In the **Dashboard**, click **New portfolio**, fill in the title, an optional description, a theme and an optional public GitHub repository (`owner/repository` or a github.com link), then **Create the portfolio**.
+6. **Edit a portfolio.** In the dashboard, click **Edit** next to the portfolio, change the fields, then **Save changes**. You can only edit your own portfolios.
+7. **Delete a portfolio.** On the edit page, click **Delete this portfolio**, then **Yes, delete it**. This cannot be undone.
+8. **Like a portfolio.** On a portfolio page, click the **♥** button. ⚠️ For now the like is only shown on screen: it is not saved and comes back to the stored count when you reload.
+9. **Use your dashboard.** `/dashboard` shows your portfolios, statistics (number of portfolios, likes received) and GitHub card. **Profile settings** (`/dashboard/profile`) lets you set your GitHub username and choose up to 6 featured repositories for your public profile.
+10. **Sign out.** Click **Sign out** in the header. You return to the home page.
+
+## Architecture
+
+```text
+app/                      Next.js App Router: one folder per route
+├── layout.tsx            root layout (header, footer, theme script)
+├── page.tsx              /                     (ISR)
+├── login/                /login                email form, OAuth Server Action
+├── auth/callback/        /auth/callback        OAuth / email callback (Route Handler)
+├── portfolios/           /portfolios, /portfolios/[id]
+├── users/                /users, /users/[id]
+├── dashboard/            private pages: dashboard, new, [id]/edit, profile; Server Actions in actions.ts
+├── error.tsx, global-error.tsx, not-found.tsx
+components/               shared UI (Header, UserMenu, Nav, ThemeSwitcher, PortfolioCard, GithubRepoCard, Skeleton, RouteError)
 lib/
-└── supabase.ts             # single Supabase client
-supabase/
-├── config.toml             # local Supabase config
-├── migrations/             # database schema and RLS policies (versioned)
-└── seed.sql                # dummy rows loaded by `supabase db reset`
-docker/supabase/            # self-hosted Supabase config used by docker-compose.yml
-Dockerfile                  # production image of the app
-docker-compose.yml          # app + self-hosted Supabase
-test/
-├── routes.test.js          # route tests (mocha + supertest)
-├── app.test.js             # endpoint specification (I/O)
-└── helpers/
-    └── fixtures.js         # shared test data
+├── supabase/             server.ts (cookies), client.ts (browser), index.ts (public, cookie-less)
+├── github.ts             GitHub REST API calls, input parsing, caching
+├── errors.ts             database error helpers
+└── database.types.ts     generated types
+proxy.ts                  refreshes the Supabase session before each request
+supabase/                 config.toml, migrations/ (schema + RLS), seed.sql
+test/                     Mocha + Supertest route tests
+docker/, Dockerfile, docker-compose.yml   optional Docker setup
 ```
 
-The reasons behind each rendering strategy are detailed in `docs/RENDERING.md`.
+- Data is read in **Server Components** and written by **Server Actions**. Security is enforced by **RLS** in PostgreSQL.
+- Public pages use a cookie-less Supabase client so that they can be cached (ISR). Private pages use the cookie-based client (SSR).
 
-### Contributors
+## Deployment
 
-- Gaëtane Bach - gaetanebach
-- Aurélie Jolivet - aureliejlvt
-- Raphaël Perroy - arakeri10
+**Status: not deployed.** The repository contains no Vercel configuration and no Supabase Cloud project reference. The planned setup:
+
+1. **Supabase Cloud**: create a project, then push the schema and the policies:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <project-ref>
+   npx supabase db push
+   ```
+
+   `db push` applies the migrations only. `supabase/seed.sql` inserts demo users into `auth.users`, so think before loading it in production.
+2. **Vercel**: import the GitHub repository (Next.js is detected automatically). Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Cloud values. The build queries Supabase (`generateStaticParams`), so the variables must be available at build time.
+3. **Auth in production** (details in [docs/AUTH.md](./docs/AUTH.md#6-local-vs-production)):
+   - Supabase › Authentication › URL Configuration: Site URL = the Vercel URL, Redirect URLs = `https://<vercel-domain>/auth/callback`;
+   - Supabase › Authentication › Providers: enable GitHub and Discord with **production** OAuth credentials;
+   - GitHub (a second OAuth App) and Discord: callback `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. Update the **Live URL** in this README and in [PROJECT.md](./PROJECT.md).
+
+## Further Documentation
+
+- [PROJECT.md](./PROJECT.md): ECE evaluation criteria and self-evaluation
+- [docs/AUTH.md](./docs/AUTH.md): authentication, sessions, OAuth configuration, RLS, troubleshooting
+- [docs/RENDERING.md](./docs/RENDERING.md): rendering strategy of each route
+
+## License
+
+[MIT](./LICENSE)
