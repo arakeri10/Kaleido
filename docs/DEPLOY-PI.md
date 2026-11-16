@@ -129,7 +129,7 @@ This DNS challenge also works when the domains point to your public IP but ports
 
 When port 443 of your public IP is already used (for example by the router's own interface), serve the site on another port, e.g. `56552`:
 
-1. On the router, forward **TCP and UDP 56552 to port 56552** of the Pi (the same port on both sides).
+1. On the router, forward **TCP and UDP 56552 to port 443** of the Pi.
 2. In `.env`, set `HTTPS_PORT=56552` and add `:56552` to the 4 URLs:
 
    ```bash
@@ -144,7 +144,7 @@ When port 443 of your public IP is already used (for example by the router's own
 4. Port 80 is not reachable, so the HTTP challenge of Let's Encrypt fails: use the DNS challenge of the previous section.
 5. Rebuild, since `SUPABASE_PUBLIC_URL` is built into the app: `docker compose up -d --build`.
 
-The port must be the same on the router and on the Pi: the app server calls the API at the URL the browser uses, and `extra_hosts` sends that call to the Pi itself.
+Caddy then listens on port 443 of the Pi (for the router) **and** on `HTTPS_PORT`: the app server calls the API at the URL the browser uses (`:56552`), and `extra_hosts` sends that call to the Pi itself, on that port.
 
 ## 5. Get the code and configure
 

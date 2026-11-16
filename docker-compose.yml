@@ -47,12 +47,13 @@ services:
   caddy:
     image: caddy:2.10.2
     restart: unless-stopped
-    # HTTPS_PORT: the public HTTPS port, the same on the router and on the server,
-    # so that the app server reaches the API at the URL the browser uses (see extra_hosts)
     ports:
       - 80:80
+      - 443:443
+      - 443:443/udp
+      # HTTPS_PORT: the public port when the router forwards another port to 443. The app server
+      # calls the API at that public URL and extra_hosts sends the call here (same as 443 by default)
       - ${HTTPS_PORT:-443}:443
-      - ${HTTPS_PORT:-443}:443/udp
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
       API_DOMAIN: ${API_DOMAIN}
