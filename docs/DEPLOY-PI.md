@@ -179,10 +179,9 @@ Never commit `.env`: it holds the database password and the `SERVICE_ROLE_KEY`, 
 
 Both providers send the user back to **Supabase**, so the callback URL is the API one: `https://api.kaleido.arakeri.net/auth/v1/callback`.
 
-- **GitHub**: an OAuth App has a single callback URL, so create a **new one** for the Pi
-  (GitHub › Settings › Developer settings › OAuth Apps › New OAuth App):
-  - Homepage URL: `https://kaleido.arakeri.net`
-  - Authorization callback URL: `https://api.kaleido.arakeri.net/auth/v1/callback`
+- **GitHub**: an OAuth App accepts several redirect URIs (up to 10), so you can reuse the one of another environment:
+  in GitHub › Settings › Developer settings › OAuth Apps › your app › **Add redirect URI**, add `https://api.kaleido.arakeri.net/auth/v1/callback`
+  (or create a new OAuth App with this callback).
 - **Discord**: in your application (Developer Portal › OAuth2 › Redirects), **add** the redirect `https://api.kaleido.arakeri.net/auth/v1/callback`.
 
 Then in `.env`:
@@ -260,7 +259,8 @@ Daily backup at 3 am, kept 14 days (`crontab -e`):
 | Bind for `127.0.0.1:3000` failed: port is already allocated | another program uses the port: set another `APP_PORT` in `.env` (Caddy does not use it). |
 | Sign-in works but you are sent back to `localhost` | `SITE_URL` / `ADDITIONAL_REDIRECT_URLS` still set to localhost: fix `.env`, then `docker compose up -d`. |
 | Pages fail with `PGRST125 Invalid path` | `SUPABASE_PUBLIC_URL` contains a path (`/rest/v1`) or a trailing `/`: fix it, then `docker compose up -d --build`. |
-| GitHub: "redirect_uri is not associated with this application" | the OAuth App callback is not `https://api.kaleido.arakeri.net/auth/v1/callback`, or you reused the OAuth App of another environment. |
+| GitHub: "redirect_uri is not associated with this application" | `https://api.kaleido.arakeri.net/auth/v1/callback` (with the port if you use one) is missing from the redirect URIs of the OAuth App. |
+| After GitHub / Discord you land on `localhost:3000` | the app runs a version without the `X-Forwarded-Host` handling of `app/auth/callback/route.ts`: `git pull && docker compose up -d --build`. |
 | Discord: "Invalid OAuth2 redirect_uri" | the redirect is missing in the Discord application. |
 | `Unsupported provider: provider is not enabled` | `GITHUB_ENABLED` / `DISCORD_ENABLED` is not `true`: fix `.env`, then `docker compose up -d`. |
 | Sign-in fails after `generate-keys.sh` was run again | the keys built into the app image are the old ones: `docker compose up -d --build`. |

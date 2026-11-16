@@ -74,7 +74,7 @@ Column privileges add a second layer. A user can only write `title`, `descriptio
 | Site URL | `http://127.0.0.1:3000` (`supabase/config.toml`) | [TODO: Vercel URL] |
 | Allowed redirects | `http://127.0.0.1:3000/auth/callback`, `http://localhost:3000/auth/callback` | `https://<vercel-domain>/auth/callback` |
 | GitHub / Discord callback | `http://127.0.0.1:54321/auth/v1/callback` | `https://<project-ref>.supabase.co/auth/v1/callback` |
-| OAuth apps | one GitHub OAuth App + one Discord app for development | a second GitHub OAuth App (only one callback per app); add the redirect in Discord |
+| OAuth apps | one GitHub OAuth App + one Discord app for development | the same GitHub OAuth App and Discord app, with the production callback added (both accept several redirect URIs) |
 | Provider config | `[auth.external.github]` and `[auth.external.discord]` in `supabase/config.toml` | Supabase dashboard › Authentication › Providers |
 | Secrets | `GITHUB_CLIENT_ID`, `GITHUB_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_SECRET` in a git-ignored `.env`, read through `env(...)` | typed in the Supabase dashboard |
 | App variables | `.env.local`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the same two in Vercel |
