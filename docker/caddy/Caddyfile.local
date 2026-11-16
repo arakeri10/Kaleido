@@ -2,11 +2,17 @@
 # checks the domains through a TXT record that Caddy writes with the OVH API (DNS-01),
 # so the server does not need to be reachable from the Internet.
 {
-	acme_dns ovh {
-		endpoint {$OVH_ENDPOINT}
-		application_key {$OVH_APPLICATION_KEY}
-		application_secret {$OVH_APPLICATION_SECRET}
-		consumer_key {$OVH_CONSUMER_KEY}
+	cert_issuer acme {
+		dns ovh {
+			endpoint {$OVH_ENDPOINT}
+			application_key {$OVH_APPLICATION_KEY}
+			application_secret {$OVH_APPLICATION_SECRET}
+			consumer_key {$OVH_CONSUMER_KEY}
+		}
+		# Caddy does not query the OVH name servers itself (outgoing DNS is often blocked
+		# on local networks): it waits for the TXT record, then Let's Encrypt checks it
+		propagation_delay 60s
+		propagation_timeout -1
 	}
 }
 
