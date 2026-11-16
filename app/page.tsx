@@ -1,6 +1,8 @@
 // app/page.tsx
 import Link from "next/link"
 import { supabase } from "@/lib/supabase"
+import { loadError } from "@/lib/errors"
+import PortfolioCard from "@/components/PortfolioCard"
 
 const steps = [
   { title: "Create an account", text: "Sign up in a few seconds with your email or GitHub." },
@@ -8,14 +10,20 @@ const steps = [
   { title: "Share it", text: "Send one link to recruiters, clients or friends." },
 ]
 
+// ISR : régénérée au plus toutes les 60 secondes pour suivre les likes
+export const revalidate = 60
+
 export default async function Home() {
   // the 3 most liked portfolios, with their author and theme
-  const { data: popularPortfolios } = await supabase
+  const { data: popularPortfolios, error: portfoliosError } = await supabase
     .from("portfolios")
     .select("id, title, likes, profiles(name), themes(label)")
     .order("likes", { ascending: false })
     .limit(3)
-  const { data: portfolioThemes } = await supabase.from("themes").select("id, label")
+  const { data: portfolioThemes, error: themesError } = await supabase.from("themes").select("id, label").order("label")
+  // ISR: if a regeneration fails, Next keeps serving the last good version of the page
+  if (portfoliosError) throw loadError("the popular portfolios", portfoliosError)
+  if (themesError) throw loadError("the themes", themesError)
 
   return (
     <div className="flex flex-col gap-20">
@@ -41,31 +49,26 @@ export default async function Home() {
 
       <section className="flex flex-col gap-6">
         <h2 className="text-2xl font-semibold">Popular portfolios</h2>
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {popularPortfolios?.map((portfolio) => (
-            <li key={portfolio.id}>
-              <Link href={`/portfolios/${portfolio.id}`}
-                    className="flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-accent motion-reduce:transition-none">
-                <span className="font-label text-xs text-accent">
-                  {portfolio.themes?.label}
-                </span>
-                <span className="font-semibold">{portfolio.title}</span>
-                <span className="mt-auto flex justify-between text-sm text-muted">
-                  <span>{portfolio.profiles?.name}</span>
-                  <span>♥ {portfolio.likes}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {popularPortfolios.length === 0 ? (
+          <p className="text-muted">No portfolio yet: be the first to create one!</p>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {popularPortfolios.map((portfolio) => (
+              <li key={portfolio.id}>
+                <PortfolioCard id={portfolio.id} title={portfolio.title} theme={portfolio.themes?.label}
+                               author={portfolio.profiles?.name} likes={portfolio.likes}/>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="flex flex-col gap-6">
         <h2 className="text-2xl font-semibold">Browse by theme</h2>
         <ul className="flex flex-wrap gap-3">
-          {portfolioThemes?.map((theme) => (
+          {portfolioThemes.map((theme) => (
             <li key={theme.id}>
-              <Link href={`/themes/${theme.id}`}
+              <Link href={`/portfolios?theme=${theme.id}`}
                     className="block rounded-full border border-line bg-surface px-4 py-1.5 font-label text-sm transition-colors duration-200 hover:border-accent hover:text-accent motion-reduce:transition-none">
                 {theme.label}
               </Link>

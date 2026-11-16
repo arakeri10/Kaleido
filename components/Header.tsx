@@ -1,5 +1,6 @@
 import Link from "next/link"
 import Nav, { type NavLink } from "@/components/Nav"
+import UserMenu from "@/components/UserMenu"
 
 // No "Home" link: the title in the middle links to "/"
 const links: NavLink[] = [
@@ -19,11 +20,9 @@ export default function Header({ title }: { title: string }) {
                 <div className="justify-self-start md:col-start-1 md:row-start-1">
                     <Nav links={links} label="Main"/>
                 </div>
-                {/* lab 9: once logged in, replace Login with a user menu (Mon profil, Dashboard, Logout) */}
-                <Link href="/login"
-                      className="justify-self-end md:col-start-3 md:row-start-1 rounded-full border border-line bg-surface px-3 py-1 text-sm transition-colors duration-200 motion-reduce:transition-none hover:border-accent hover:text-accent">
-                    Login
-                </Link>
+                <div className="justify-self-end md:col-start-3 md:row-start-1">
+                    <UserMenu/>
+                </div>
             </div>
         </header>
     )
