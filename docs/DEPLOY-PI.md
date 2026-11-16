@@ -3,14 +3,14 @@
 How to run Kaleido in production on a Raspberry Pi 5 under Ubuntu 24.04, with everything on the Pi:
 the app, a self-hosted Supabase and HTTPS. It uses `docker-compose.yml` and works the same on any arm64 or x86-64 Linux server.
 
-In this guide the domain is `kaleido.example.com`: replace it with yours everywhere.
+The production instance runs on `kaleido.arakeri.net` (app) and `api.kaleido.arakeri.net` (Supabase API). To deploy elsewhere, replace these domains with yours.
 
 ## 1. Architecture
 
 ```
 Internet ──► router (ports 80, 443) ──► Raspberry Pi: Caddy (HTTPS, Let's Encrypt)
-                                          ├─ kaleido.example.com      → app:3000    (Next.js)
-                                          └─ api.kaleido.example.com  → api-gw:8000 (/auth/v1 and /rest/v1 only)
+                                          ├─ kaleido.arakeri.net      → app:3000    (Next.js)
+                                          └─ api.kaleido.arakeri.net  → api-gw:8000 (/auth/v1 and /rest/v1 only)
                                                                           ├─ auth  (GoTrue)
                                                                           ├─ rest  (PostgREST)
                                                                           └─ db    (Postgres)
@@ -66,8 +66,9 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.
   | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 sudo apt update
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker containerd   # start Docker now and at boot
 sudo usermod -aG docker $USER   # then log out and back in
-docker compose version          # check
+docker run --rm hello-world     # check, without sudo
 ```
 
 ### Firewall
@@ -85,14 +86,42 @@ Ports published by Docker bypass `ufw`: that is why `docker-compose.yml` binds t
 ## 4. DNS and router
 
 1. At your DNS provider, create two **A** records to the public IP of your connection (`curl -4 ifconfig.me`):
-   - `kaleido.example.com`
-   - `api.kaleido.example.com`
+   - `kaleido.arakeri.net`
+   - `api.kaleido.arakeri.net`
 
    If your public IP changes, use a dynamic DNS service.
 2. On the router, forward **TCP 80, TCP 443 and UDP 443** to the local IP of the Pi.
-3. Check from the Pi: `getent hosts kaleido.example.com api.kaleido.example.com` must show your public IP.
+3. Check from the Pi: `getent hosts kaleido.arakeri.net api.kaleido.arakeri.net` must show your public IP.
 
 Do this **before** the first start: Caddy needs both to get the certificates.
+
+### Local network only (no port forwarding)
+
+To reach the site only from your home network, point both A records to the **local IP of the Pi** (e.g. `172.16.0.2`) and forward nothing on the router.
+Let's Encrypt cannot reach the Pi then, so Caddy proves that you own the domain with a TXT record written through the **OVH API** (DNS-01 challenge): the certificates are real ones, trusted by every device.
+This uses `docker-compose.local.yml`, which builds Caddy with the OVH plugin (`docker/caddy/Dockerfile`) and loads `docker/caddy/Caddyfile.local`.
+
+1. Create OVH API keys on <https://eu.api.ovh.com/createToken/>, limited to your DNS zone, validity "Unlimited", with these rights:
+
+   ```
+   GET    /domain/zone/arakeri.net/*
+   POST   /domain/zone/arakeri.net/*
+   PUT    /domain/zone/arakeri.net/*
+   DELETE /domain/zone/arakeri.net/*
+   ```
+
+2. In `.env` (see section 5), uncomment and fill in:
+
+   ```bash
+   COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml
+   OVH_ENDPOINT=ovh-eu
+   OVH_APPLICATION_KEY=...
+   OVH_APPLICATION_SECRET=...
+   OVH_CONSUMER_KEY=...
+   ```
+
+   With `COMPOSE_FILE`, every `docker compose` command of this guide uses both files: nothing else changes.
+3. Skip the router step. In section 7, the checks only work from a device on your network.
 
 ## 5. Get the code and configure
 
@@ -112,12 +141,12 @@ Then edit `.env` (`nano .env`):
 
 | Variable | Value |
 | -------- | ----- |
-| `APP_DOMAIN` | `kaleido.example.com` |
-| `API_DOMAIN` | `api.kaleido.example.com` |
-| `SUPABASE_PUBLIC_URL` | `https://api.kaleido.example.com` (no path, no trailing `/`) |
-| `API_EXTERNAL_URL` | `https://api.kaleido.example.com/auth/v1` |
-| `SITE_URL` | `https://kaleido.example.com` |
-| `ADDITIONAL_REDIRECT_URLS` | `https://kaleido.example.com/auth/callback` |
+| `APP_DOMAIN` | `kaleido.arakeri.net` |
+| `API_DOMAIN` | `api.kaleido.arakeri.net` |
+| `SUPABASE_PUBLIC_URL` | `https://api.kaleido.arakeri.net` (no path, no trailing `/`) |
+| `API_EXTERNAL_URL` | `https://api.kaleido.arakeri.net/auth/v1` |
+| `SITE_URL` | `https://kaleido.arakeri.net` |
+| `ADDITIONAL_REDIRECT_URLS` | `https://kaleido.arakeri.net/auth/callback` |
 
 `generate-keys.sh` has already replaced the secrets, the API keys and the Studio password (`DASHBOARD_PASSWORD`).
 
@@ -125,13 +154,13 @@ Never commit `.env`: it holds the database password and the `SERVICE_ROLE_KEY`, 
 
 ### OAuth (GitHub and Discord)
 
-Both providers send the user back to **Supabase**, so the callback URL is the API one: `https://api.kaleido.example.com/auth/v1/callback`.
+Both providers send the user back to **Supabase**, so the callback URL is the API one: `https://api.kaleido.arakeri.net/auth/v1/callback`.
 
 - **GitHub**: an OAuth App has a single callback URL, so create a **new one** for the Pi
   (GitHub › Settings › Developer settings › OAuth Apps › New OAuth App):
-  - Homepage URL: `https://kaleido.example.com`
-  - Authorization callback URL: `https://api.kaleido.example.com/auth/v1/callback`
-- **Discord**: in your application (Developer Portal › OAuth2 › Redirects), **add** the redirect `https://api.kaleido.example.com/auth/v1/callback`.
+  - Homepage URL: `https://kaleido.arakeri.net`
+  - Authorization callback URL: `https://api.kaleido.arakeri.net/auth/v1/callback`
+- **Discord**: in your application (Developer Portal › OAuth2 › Redirects), **add** the redirect `https://api.kaleido.arakeri.net/auth/v1/callback`.
 
 Then in `.env`:
 
@@ -158,13 +187,13 @@ The stack restarts by itself after a reboot (`restart: unless-stopped`, and Dock
 ## 7. Check
 
 ```bash
-curl -sI https://kaleido.example.com | head -1                      # HTTP/2 200
-curl -so /dev/null -w '%{http_code} %{redirect_url}\n' https://kaleido.example.com/dashboard
+curl -sI https://kaleido.arakeri.net | head -1                      # HTTP/2 200
+curl -so /dev/null -w '%{http_code} %{redirect_url}\n' https://kaleido.arakeri.net/dashboard
                                                                      # 307 .../login
-curl -so /dev/null -w '%{http_code}\n' https://api.kaleido.example.com/   # 404: Studio is not public
+curl -so /dev/null -w '%{http_code}\n' https://api.kaleido.arakeri.net/   # 404: Studio is not public
 ```
 
-Then in a browser, on `https://kaleido.example.com/login`:
+Then in a browser, on `https://kaleido.arakeri.net/login`:
 
 1. create an account with an email: you land on `/dashboard`;
 2. sign in with GitHub, then with Discord;
@@ -204,9 +233,11 @@ Daily backup at 3 am, kept 14 days (`crontab -e`):
 | Symptom | Cause and fix |
 | ------- | ------------- |
 | Caddy logs `challenge failed` / no certificate | DNS records not pointing to your IP yet, or ports 80/443 not forwarded to the Pi. Fix, then `docker compose restart caddy`. |
+| Local network only: Caddy logs `This call has not been granted` or `Invalid signature` | the OVH keys are wrong or lack a right on `/domain/zone/<your-domain>/*`: create new ones, then `docker compose up -d`. |
+| Bind for `127.0.0.1:3000` failed: port is already allocated | another program uses the port: set another `APP_PORT` in `.env` (Caddy does not use it). |
 | Sign-in works but you are sent back to `localhost` | `SITE_URL` / `ADDITIONAL_REDIRECT_URLS` still set to localhost: fix `.env`, then `docker compose up -d`. |
 | Pages fail with `PGRST125 Invalid path` | `SUPABASE_PUBLIC_URL` contains a path (`/rest/v1`) or a trailing `/`: fix it, then `docker compose up -d --build`. |
-| GitHub: "redirect_uri is not associated with this application" | the OAuth App callback is not `https://api.kaleido.example.com/auth/v1/callback`, or you reused the OAuth App of another environment. |
+| GitHub: "redirect_uri is not associated with this application" | the OAuth App callback is not `https://api.kaleido.arakeri.net/auth/v1/callback`, or you reused the OAuth App of another environment. |
 | Discord: "Invalid OAuth2 redirect_uri" | the redirect is missing in the Discord application. |
 | `Unsupported provider: provider is not enabled` | `GITHUB_ENABLED` / `DISCORD_ENABLED` is not `true`: fix `.env`, then `docker compose up -d`. |
 | Sign-in fails after `generate-keys.sh` was run again | the keys built into the app image are the old ones: `docker compose up -d --build`. |
