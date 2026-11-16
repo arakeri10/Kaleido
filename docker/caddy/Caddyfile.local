@@ -1,0 +1,14 @@
+# Local network only (docker-compose.local.yml): same sites as the Caddyfile, but Let's Encrypt
+# checks the domains through a TXT record that Caddy writes with the OVH API (DNS-01),
+# so the server does not need to be reachable from the Internet.
+{
+	acme_dns ovh {
+		endpoint {$OVH_ENDPOINT}
+		application_key {$OVH_APPLICATION_KEY}
+		application_secret {$OVH_APPLICATION_SECRET}
+		consumer_key {$OVH_CONSUMER_KEY}
+	}
+}
+
+# docker/caddy/Caddyfile
+import /etc/caddy/sites.caddy

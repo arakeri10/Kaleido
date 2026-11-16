@@ -1,0 +1,20 @@
+# Local network only: the domains point to a private IP and ports 80/443 are not forwarded from the Internet.
+# Caddy gets the Let's Encrypt certificates through the OVH DNS (see docs/DEPLOY-PI.md, "Local network only").
+#
+#   enable it in .env:  COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml
+#   then the usual:     docker compose up -d --build
+
+services:
+
+  caddy:
+    build: ./docker/caddy
+    image: kaleido-caddy
+    environment:
+      OVH_ENDPOINT: ${OVH_ENDPOINT:-ovh-eu}
+      OVH_APPLICATION_KEY: ${OVH_APPLICATION_KEY}
+      OVH_APPLICATION_SECRET: ${OVH_APPLICATION_SECRET}
+      OVH_CONSUMER_KEY: ${OVH_CONSUMER_KEY}
+    volumes:
+      # the shared sites become an import of Caddyfile.local
+      - ./docker/caddy/Caddyfile:/etc/caddy/sites.caddy:ro,z
+      - ./docker/caddy/Caddyfile.local:/etc/caddy/Caddyfile:ro,z
