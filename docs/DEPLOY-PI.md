@@ -123,6 +123,29 @@ This uses `docker-compose.local.yml`, which builds Caddy with the OVH plugin (`d
    With `COMPOSE_FILE`, every `docker compose` command of this guide uses both files: nothing else changes.
 3. Skip the router step. In section 7, the checks only work from a device on your network.
 
+This DNS challenge also works when the domains point to your public IP but ports 80 / 443 are taken on the router (see below).
+
+### Another HTTPS port
+
+When port 443 of your public IP is already used (for example by the router's own interface), serve the site on another port, e.g. `56552`:
+
+1. On the router, forward **TCP and UDP 56552 to port 56552** of the Pi (the same port on both sides).
+2. In `.env`, set `HTTPS_PORT=56552` and add `:56552` to the 4 URLs:
+
+   ```bash
+   HTTPS_PORT=56552
+   SUPABASE_PUBLIC_URL=https://api.kaleido.arakeri.net:56552
+   API_EXTERNAL_URL=https://api.kaleido.arakeri.net:56552/auth/v1
+   SITE_URL=https://kaleido.arakeri.net:56552
+   ADDITIONAL_REDIRECT_URLS=https://kaleido.arakeri.net:56552/auth/callback
+   ```
+
+3. The OAuth callback becomes `https://api.kaleido.arakeri.net:56552/auth/v1/callback` (GitHub OAuth App and Discord redirect).
+4. Port 80 is not reachable, so the HTTP challenge of Let's Encrypt fails: use the DNS challenge of the previous section.
+5. Rebuild, since `SUPABASE_PUBLIC_URL` is built into the app: `docker compose up -d --build`.
+
+The port must be the same on the router and on the Pi: the app server calls the API at the URL the browser uses, and `extra_hosts` sends that call to the Pi itself.
+
 ## 5. Get the code and configure
 
 The repository is private: authenticate on the Pi first, e.g. with `sudo apt install -y gh && gh auth login` (or a read-only deploy key).
