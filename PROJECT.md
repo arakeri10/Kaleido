@@ -18,16 +18,33 @@
 
 **Pitch.** Kaleido lets anyone create a portfolio in minutes, share it with a single link, and discover what other creators are building, with their GitHub projects.
 
-| Feature | Screenshot |
-| ------- | ---------- |
-| Home page (popular portfolios, browse by theme) | [TODO: screenshot to add] |
-| Portfolio list with theme filters | [TODO: screenshot to add] |
-| Sign-in page (email, GitHub, Discord) | [TODO: screenshot to add] |
-| Dashboard | [TODO: screenshot to add] |
-| Create / edit a portfolio | [TODO: screenshot to add] |
-| Portfolio page (like button, GitHub repository) and public profile | [TODO: screenshot or GIF to add] |
+**Home page**: popular portfolios and browse by theme
 
-<!-- Suggested location: docs/screenshots/, then for example ![Home page](./docs/screenshots/home.png) -->
+![Home page](./docs/screenshots/home.png)
+
+**Portfolio list filtered by theme** (`/portfolios?theme=tech`)
+
+![Portfolio list filtered by theme](./docs/screenshots/portfolios-filter.png)
+
+**Sign-in page**: email + password, GitHub, Discord
+
+![Sign-in page](./docs/screenshots/login.png)
+
+**Dashboard**: my portfolios, statistics and GitHub settings
+
+![Dashboard](./docs/screenshots/dashboard.png)
+
+**Creating a portfolio**
+
+![New portfolio form](./docs/screenshots/portfolio-form.png)
+
+**Portfolio page**: like button and linked GitHub repository
+
+![Portfolio page](./docs/screenshots/portoflio-page.png)
+
+**Public profile**: portfolios and featured GitHub repositories
+
+![Public profile](./docs/screenshots/profile.png)
 
 - **Responsive UI** with Tailwind CSS, and navigation that highlights the current page.
 - **Header that follows the session**: "Sign in" for visitors, the user's email + "Sign out" for signed-in users.
@@ -110,7 +127,7 @@
 
 *Provide a screenshot of your Supabase Table Editor or a text description of your tables and relationships.*
 
-[TODO: screenshot of the Supabase Table Editor or Schema Visualizer]
+![Database schema (Supabase Schema Visualizer)](./docs/screenshots/db-schema.png)
 
 **Notes**: Schema built by `supabase/migrations/`, demo data in `supabase/seed.sql`.
 
@@ -128,7 +145,9 @@
 
 *Provide a screenshot of the **Supabase Authentication > Policies** dashboard showing your active policies. This is mandatory.*
 
-[TODO: mandatory screenshot of the RLS policies from Supabase Cloud (Authentication > Policies)]
+![RLS policies: contacts and featured_repos](./docs/screenshots/rls-policies1.png)
+
+![RLS policies: portfolios, profiles and themes](./docs/screenshots/rls-policies2.png)
 
 **Notes**: RLS is enabled on every table.
 
@@ -142,8 +161,7 @@
 
 In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` is filled automatically with `auth.uid()`. Details: [docs/AUTH.md](./docs/AUTH.md#5-security).
 
-**Self-Evaluation:**: Solid: public data is readable by everyone, and each user can only change their own data. The policies are not on Supabase Cloud yet, so the screenshot can only be taken after `npx supabase db push`.
-
+**Self-Evaluation:**: Solid: public data is readable by everyone, and each user can only change their own data.
 ### Server vs. Client Components
 
 *Identify one significant Server Component and one Client Component in your app.*
