@@ -11,12 +11,12 @@ FROM node:24-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# The real Supabase URL and key are read at runtime (SUPABASE_URL / SUPABASE_ANON_KEY, see lib/supabase.ts).
-# Placeholders let the build run without a database: pages that query Supabase are regenerated at runtime.
+# The real Supabase URL and key are read at runtime (SUPABASE_URL / SUPABASE_ANON_KEY, see lib/supabase/index.ts).
+# The build has no database: "compile" mode skips prerendering, so every page is rendered on request.
 ARG NEXT_PUBLIC_SUPABASE_URL=http://localhost:8000
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=build-placeholder
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN npx next build --experimental-build-mode=compile
 
 # 3. runtime image: production dependencies + build output only
 FROM node:24-alpine AS runner
