@@ -86,5 +86,5 @@ Secrets are never committed: `config.toml` only contains `env(...)` references, 
 
 - Not deployed yet: the production OAuth apps and Supabase Cloud still have to be configured.
 - No password reset, and sign-out happens only in the browser.
-- Sign-in inside the Docker image has not been tested, and GitHub / Discord are not configured in `docker-compose.yml`.
+- Self-hosted (`docker-compose.yml`, see [DEPLOY-PI.md](./DEPLOY-PI.md)): the Supabase URL and key are built into the app image, so it must be rebuilt when they change; GitHub / Discord need their own OAuth app or redirect, with the callback `https://<API_DOMAIN>/auth/v1/callback`.
 - Common errors: wrong callback URL in GitHub / Discord (it must be the **Supabase** one), or a missing redirect URL in Supabase. In both cases you end up on `/login?error=oauth` or on the site root.

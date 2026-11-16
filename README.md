@@ -92,15 +92,16 @@ Useful commands:
 
 ### Run with Docker (optional)
 
-`docker-compose.yml` starts the app and a self-hosted Supabase (Postgres, Auth, PostgREST, Studio, API gateway) and applies the migrations and the seed on the first start:
+`docker-compose.yml` runs the whole project on one server: the app, a self-hosted Supabase (Postgres, Auth, PostgREST, Studio, API gateway) and Caddy for HTTPS. It applies the migrations, and the seed on the first start:
 
 ```bash
 cp .env.example .env
 sh docker/supabase/generate-keys.sh --update-env   # new secrets and API keys in .env
-docker compose up --build -d                        # app on http://localhost:3000, Studio on http://localhost:8000
+# set the domains, the URLs and the OAuth apps in .env
+docker compose up -d --build                        # app on https://APP_DOMAIN
 ```
 
-Sign-in in this stack has not been tested, and GitHub / Discord are not configured in it (see [docs/AUTH.md](./docs/AUTH.md#7-known-limits)).
+The full guide (Raspberry Pi 5, Ubuntu 24.04: Docker, DNS, router, OAuth, backups) is in [docs/DEPLOY-PI.md](./docs/DEPLOY-PI.md).
 
 ## Environment Variables
 
