@@ -1,12 +1,13 @@
 # Kaleido + self-hosted Supabase
 #
-#   cp .env.example .env      # then change the secrets (see .env.example)
-#   docker compose up --build
+#   cp .env.example .env      # then set the domains and the secrets (see .env.example)
+#   docker compose up -d --build
 #
-#   App:            http://localhost:3000
-#   Supabase API:   http://localhost:8000
-#   Studio:         http://localhost:8000 (DASHBOARD_USERNAME / DASHBOARD_PASSWORD)
+#   App:            https://APP_DOMAIN  (Caddy, HTTPS)
+#   Supabase API:   https://API_DOMAIN  (only /auth/v1 and /rest/v1)
+#   Studio:         http://127.0.0.1:8000 on the server, e.g. through `ssh -L 8000:127.0.0.1:8000`
 #   Reset the data: docker compose down -v
+#   Full guide:     docs/DEPLOY-PI.md
 #
 # Supabase services are adapted from the official self-hosting setup
 # (https://github.com/supabase/supabase/tree/master/docker, commit dc73b34):
@@ -18,11 +19,20 @@ name: kaleido
 services:
 
   app:
-    build: .
+    build:
+      context: .
+      # client.ts, server.ts and proxy.ts read NEXT_PUBLIC_* at build time: give them the public API
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_PUBLIC_URL}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${ANON_KEY}
     image: kaleido
     restart: unless-stopped
     ports:
-      - ${APP_PORT:-3000}:3000
+      - 127.0.0.1:${APP_PORT:-3000}:3000
+    # the server code calls the public API too: reach Caddy on this host directly,
+    # most home routers do not loop a request to their own public IP back inside
+    extra_hosts:
+      - ${API_DOMAIN:-api.localhost}:host-gateway
     environment:
       # read at runtime by lib/supabase.ts, "kong" is the api gateway on the compose network
       SUPABASE_URL: http://kong:8000
@@ -32,6 +42,25 @@ services:
         condition: service_completed_successfully
       api-gw:
         condition: service_healthy
+
+  # HTTPS reverse proxy: gets and renews the Let's Encrypt certificates of APP_DOMAIN and API_DOMAIN
+  caddy:
+    image: caddy:2.10.2
+    restart: unless-stopped
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro,z
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+      - api-gw
 
   # applies supabase/migrations then supabase/seed.sql (see docker/supabase/migrate.sh)
   migrate:
@@ -110,7 +139,7 @@ services:
       studio:
         condition: service_healthy
     ports:
-      - ${API_GW_HTTP_PORT:-8000}:8000/tcp
+      - 127.0.0.1:${API_GW_HTTP_PORT:-8000}:8000/tcp
     volumes:
       - ./docker/supabase/envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
       - ./docker/supabase/envoy/cds.yaml:/etc/envoy/cds.yaml:ro
@@ -154,11 +183,15 @@ services:
       GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
       GOTRUE_MAILER_AUTOCONFIRM: ${ENABLE_EMAIL_AUTOCONFIRM}
       GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
-      # GitHub login (lab 9): fill GITHUB_* in .env and uncomment
-      # GOTRUE_EXTERNAL_GITHUB_ENABLED: ${GITHUB_ENABLED}
-      # GOTRUE_EXTERNAL_GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
-      # GOTRUE_EXTERNAL_GITHUB_SECRET: ${GITHUB_SECRET}
-      # GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
+      # OAuth (fill GITHUB_* / DISCORD_* in .env): the provider sends the user back to API_EXTERNAL_URL/callback
+      GOTRUE_EXTERNAL_GITHUB_ENABLED: ${GITHUB_ENABLED:-false}
+      GOTRUE_EXTERNAL_GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_GITHUB_SECRET: ${GITHUB_SECRET:-}
+      GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
+      GOTRUE_EXTERNAL_DISCORD_ENABLED: ${DISCORD_ENABLED:-false}
+      GOTRUE_EXTERNAL_DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_DISCORD_SECRET: ${DISCORD_SECRET:-}
+      GOTRUE_EXTERNAL_DISCORD_REDIRECT_URI: ${API_EXTERNAL_URL}/callback
 
   rest:
     image: postgrest/postgrest:v14.18
@@ -232,3 +265,5 @@ volumes:
   db-data:
   db-config:
   studio-snippets:
+  caddy-data:
+  caddy-config:

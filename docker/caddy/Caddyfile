@@ -1,0 +1,16 @@
+# HTTPS in front of the stack: Caddy gets and renews the Let's Encrypt certificates itself
+# (the DNS records of both domains must point to the server, ports 80 and 443 open).
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+# only the APIs the app uses are public: Studio stays on 127.0.0.1:8000
+{$API_DOMAIN} {
+	@api path /auth/v1/* /rest/v1/*
+	handle @api {
+		reverse_proxy api-gw:8000
+	}
+	respond 404
+}
