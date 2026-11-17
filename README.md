@@ -20,7 +20,8 @@ Kaleido is a portfolio platform built for the ECE Web Technologies 2026 course. 
 | ✅ | Dashboard with my portfolios, statistics (portfolios, likes received) and GitHub settings |
 | ✅ | Row Level Security: everyone can read, only the owner can write |
 | ✅ | Loading skeletons, error pages with "Try again", custom 404, color theme switcher (saved in the browser) |
-| ⚠️ Partial | **Likes**: the button adds 1 on screen only. The like is not saved and needs no account |
+| ✅ | **Likes** for signed-in users: one like per user and portfolio, click again to remove it |
+| ✅ | **Contact form** (`/contact`, link in the footer), no account needed |
 | ❌ Not implemented | Search by title, password reset, editing name / job / bio from the UI |
 | ❌ Not done | Production deployment (Vercel + Supabase Cloud) |
 
@@ -133,9 +134,10 @@ The "happy path" of the demo: sign up → create a portfolio → interact.
 5. **Create a portfolio.** In the **Dashboard**, click **New portfolio**, fill in the title, an optional description, a theme and an optional public GitHub repository (`owner/repository` or a github.com link), then **Create the portfolio**.
 6. **Edit a portfolio.** In the dashboard, click **Edit** next to the portfolio, change the fields, then **Save changes**. You can only edit your own portfolios.
 7. **Delete a portfolio.** On the edit page, click **Delete this portfolio**, then **Yes, delete it**. This cannot be undone.
-8. **Like a portfolio.** On a portfolio page, click the **♥** button. ⚠️ For now the like is only shown on screen: it is not saved and comes back to the stored count when you reload.
+8. **Like a portfolio.** On a portfolio page, click the **♥** button (you must be signed in, otherwise you are sent to `/login`). Click again to remove your like.
 9. **Use your dashboard.** `/dashboard` shows your portfolios, statistics (number of portfolios, likes received) and GitHub card. **Profile settings** (`/dashboard/profile`) lets you set your GitHub username and choose up to 6 featured repositories for your public profile.
-10. **Sign out.** Click **Sign out** in the header. You return to the home page.
+10. **Contact us.** Click **Contact** in the footer, fill in your name, email and message, then **Send the message**.
+11. **Sign out.** Click **Sign out** in the header. You return to the home page.
 
 ## Architecture
 
@@ -144,6 +146,7 @@ app/                      Next.js App Router: one folder per route
 ├── layout.tsx            root layout (header, footer, theme script)
 ├── page.tsx              /                     (ISR)
 ├── login/                /login                email form, OAuth Server Action
+├── contact/              /contact              contact form (SSG + Server Action)
 ├── auth/callback/        /auth/callback        OAuth / email callback (Route Handler)
 ├── portfolios/           /portfolios, /portfolios/[id]
 ├── users/                /users, /users/[id]

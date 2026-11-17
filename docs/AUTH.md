@@ -62,7 +62,8 @@ On the server, we always check the user with `getClaims()`, which verifies the J
 | `profiles` | everyone | update own profile only (`auth.uid() = id`) |
 | `featured_repos` | everyone | insert / delete own rows only |
 | `themes` | everyone | nobody |
-| `contacts` | nobody | insert only |
+| `likes` | own likes only | insert / delete own likes only |
+| `contacts` | nobody | insert only (contact form, also for visitors) |
 
 Column privileges add a second layer. A user can only write `title`, `description`, `theme_id` and `github_repo` of a portfolio: **never `user_id` or `likes`**. `user_id` is filled automatically with `auth.uid()`. So a user can only create, edit or delete their own data.
 

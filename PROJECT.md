@@ -52,7 +52,7 @@
 - **Loading and error states**: skeletons, error pages with "Try again", custom 404 page.
 - **Accessibility**: keyboard support, ARIA attributes, reduced motion.
 
-**Limit:** the like button only adds 1 on screen. The like is not saved.
+- **Likes** for signed-in users (one per user, saved in the `likes` table) and a **contact form** (`/contact`).
 
 ---
 
@@ -137,7 +137,8 @@
 | `themes` | portfolio categories | `id`, `label` |
 | `portfolios` | main resource | `id`, `user_id` (→ `profiles`), `theme_id` (→ `themes`), `title`, `description`, `likes`, `github_repo` |
 | `featured_repos` | GitHub repositories shown on a profile | `id`, `user_id` (→ `profiles`), `repo` |
-| `contacts` | contact messages (not used by the app yet) | `id`, `name`, `email`, `message` |
+| `likes` | one like per user and portfolio (a trigger updates `portfolios.likes`) | `user_id` (→ `auth.users`), `portfolio_id` (→ `portfolios`) |
+| `contacts` | messages sent with the contact form (`/contact`) | `id`, `name`, `email`, `message` |
 
 **Self-Evaluation:**: Solid. A small, normalized schema, versioned in migrations, with foreign keys, constraints and a trigger.
 
@@ -157,7 +158,8 @@
 | `profiles` | everyone | update own profile only |
 | `featured_repos` | everyone | insert / delete own rows only |
 | `themes` | everyone | nobody |
-| `contacts` | nobody | insert only |
+| `likes` | own likes only | insert / delete own likes only |
+| `contacts` | nobody | insert only (anyone, through the contact form) |
 
 In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` is filled automatically with `auth.uid()`. Details: [docs/AUTH.md](./docs/AUTH.md#5-security).
 
