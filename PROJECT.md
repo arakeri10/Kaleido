@@ -1,7 +1,7 @@
 # Project Name: Kaleido
 
 - **Team Members:**
-  - Gaëtane Bach - gaetanebach
+  - Gaétane Bach - gaetanebach
   - Aurélie Jolivet - aureliejlvt
   - Raphaël Perroy - arakeri10
 - **Deployed URL:** <https://webtech.arakeri.net> (Vercel + Supabase Cloud)
