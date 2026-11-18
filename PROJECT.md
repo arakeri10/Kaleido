@@ -145,7 +145,7 @@
 
 *Provide a screenshot of the **Supabase Authentication > Policies** dashboard showing your active policies. This is mandatory.*
 
-![RLS policies: contacts and featured_repos](./docs/screenshots/rls-policies1.png)
+![RLS policies: contacts, featured_repos and likes](./docs/screenshots/rls-policies1.png)
 
 ![RLS policies: portfolios, profiles and themes](./docs/screenshots/rls-policies2.png)
 
