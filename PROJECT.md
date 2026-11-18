@@ -195,7 +195,9 @@ Gaëtane Bach: [TODO: your answer here]
 
 Aurélie Jolivet: The GitHub integration (`lib/github.ts`, linked repository on a portfolio, featured repositories on the profile, profile settings). The hardest part was trust: a GitHub username typed by a user proves nothing, so I added a `github_login` column that only the database trigger fills from the GitHub sign-in. Column privileges stop users from writing it, and a profile is shown as "verified" only when both values match. I also had to deal with the 60 requests/hour limit of the API (1-hour cache) and handle every failure case without breaking the page. I learned how RLS and column privileges work together, how Next.js caching works, and when to use Server or Client Components. I also set up the first Supabase backend (migrations, seed, RLS) and the loading and error states of the app.
 
-Raphaël Perroy: [TODO: your answer here]
+Raphaël Perroy: At first one of the most difficult parts was to synchronize our environments across the team. We had different versions of Node and npm, different OS, and so different tools.  
+After this part was resolved, a second difficulty was to prioritize some features to create a "final" app that would be ready by the due date.  
+But personally I had issues with the Vercel deployment with environment variables that weren't properly set up with the right scope.
 
 ### What Would You Improve?
 
@@ -205,7 +207,9 @@ Gaëtane Bach: [TODO: your answer here]
 
 Aurélie Jolivet: For now our portfolios feel rather empty: they only have a title, a description, a theme and a GitHub repository, and there is no way to add images. My main improvement would be to let users upload photos to their portfolios, for example with Supabase Storage and RLS policies so that only the owner can add or delete their images. A portfolio is above all something visual, so this would make Kaleido feel much more like a real product.
 
-Raphaël Perroy: [TODO: your answer here]
+Raphaël Perroy: As Aurélie said, the lack of freedom in the design of the user's portfolio is a big area for improvement.  
+A first improvement could be to let the user use Markdown to style their portfolio a bit more and let them integrate images.  
+We could also improve the dashboard page by adding an admin panel to manage the app and letting the users propose new tags (or themes) which would be created once an admin approves them.
 
 ### Course Feedback (Bonus)
 
@@ -215,4 +219,5 @@ Gaëtane Bach: [TODO: your answer here]
 
 Aurélie Jolivet: I really enjoyed this course. I understood many web concepts that we had not covered in ING2. I also liked writing the multiple-choice questions for the final exam ourselves: it made me read the course every week. One idea for next year: during the review session, the questions could be given to all the students so that everyone answers them live. It would be a direct practice for the exam, and we would feel more involved, as it is easy to get distracted during a video call.
 
-Raphaël Perroy: [TODO: your answer here]
+Raphaël Perroy: The main advantage of the course is that the labs let us work on our project instead of doubling our work by doing a lab, submitting it and redoing the same thing for the project. We also had the freedom to choose our subject, which let us create an app that we think is useful (even though it's not finished and so not really useful for now).  
+I think one possible improvement would be to better connect the DevOps course and Advanced Webtech (some project requirements are the same), for example by adding a deployment section to let us learn how to really deploy a service (client side and server side).
