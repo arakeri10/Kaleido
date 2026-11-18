@@ -52,11 +52,11 @@ Only the interactive parts run in the browser:
 
 ## Loading and errors
 
-- `loading.tsx` skeletons on every route that loads data, plus `<Suspense>` skeletons inside the pages.
+- `loading.tsx` skeletons on the portfolio, user and dashboard routes, plus `<Suspense>` skeletons inside the pages.
 - `error.tsx` pages with a "Try again" button, `global-error.tsx` when the root layout itself fails, and a custom 404 (`not-found.tsx`).
 
 ## Limits
 
 - ISR pages can be up to 60 s old when data is changed outside the app. GitHub data can be up to 1 h old.
 - `generateStaticParams` queries Supabase during the build, so the build needs a reachable database (the CI starts a local Supabase first).
-- These strategies come from reading the code. To check them, run `npm run build` with Supabase started: the build output marks each route as static (○), prerendered (●) or dynamic (ƒ).
+- To check the strategies, run `npm run build` with Supabase started: the build output marks each route as static (○), prerendered (●) or dynamic (ƒ).

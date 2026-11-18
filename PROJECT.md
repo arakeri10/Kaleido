@@ -4,7 +4,7 @@
   - Gaëtane Bach - gaetanebach
   - Aurélie Jolivet - aureliejlvt
   - Raphaël Perroy - arakeri10
-- **Deployed URL:** [TODO: Vercel URL] (not deployed yet)
+- **Deployed URL:** <https://webtech.arakeri.net> (Vercel + Supabase Cloud)
 
 > Technical details: [docs/AUTH.md](./docs/AUTH.md) and [docs/RENDERING.md](./docs/RENDERING.md). Installation and user guide: [README.md](./README.md).
 
@@ -51,7 +51,6 @@
 - **Color theme switcher** (3 themes), saved in `localStorage`.
 - **Loading and error states**: skeletons, error pages with "Try again", custom 404 page.
 - **Accessibility**: keyboard support, ARIA attributes, reduced motion.
-
 - **Likes** for signed-in users (one per user, saved in the `likes` table) and a **contact form** (`/contact`).
 
 ---
@@ -72,7 +71,7 @@
 - Sign-out and header: `components/UserMenu.tsx`.
 - A profile is created automatically for each new user (database trigger). `/dashboard` pages redirect to `/login` when signed out.
 
-**Self-Evaluation:**: Complete locally: the three sign-in methods work, and the session is checked on the server with `getClaims()`. What is missing: the production configuration (Supabase Cloud, OAuth apps) and password reset.
+**Self-Evaluation:**: Complete: the three sign-in methods are implemented, and the session is checked on the server with `getClaims()`. What is missing: password reset.
 
 ### CRUD Operations
 
@@ -108,7 +107,7 @@
 
 **Notes**: One link per theme on `/portfolios`, filtered on the server. There is no search by title.
 
-**Self-Evaluation:**: Partial. The theme filter works and is tested, but the title search is not implemented.
+**Self-Evaluation:**: Complete for the requirement ("search and/or filter"): the theme filter runs on the server, highlights the active theme and is tested. A search by title would be the next step.
 
 ### External API Integration
 
@@ -164,6 +163,7 @@
 In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` is filled automatically with `auth.uid()`. Details: [docs/AUTH.md](./docs/AUTH.md#5-security).
 
 **Self-Evaluation:**: Solid: public data is readable by everyone, and each user can only change their own data.
+
 ### Server vs. Client Components
 
 *Identify one significant Server Component and one Client Component in your app.*
@@ -183,7 +183,7 @@ In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` i
 <!--
 Reminders, delete once answered:
 Proudest Achievement: feature you are proudest of, hardest problem, what you learned.
-What Would You Improve?: e.g. real likes, title search, deployment, password reset.
+What Would You Improve?: e.g. images in portfolios, title search, password reset.
 Course Feedback: what you liked, what could be improved.
 -->
 
