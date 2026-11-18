@@ -191,7 +191,7 @@ Course Feedback: what you liked, what could be improved.
 
 *What is the technically most difficult or most polished feature you built?*
 
-Gaëtane Bach: [TODO: your answer here]
+Gaétane Bach: I’m proud of building the user list and individual profile pages, including handling users that don’t exist. The main challenge was getting familiar with Next.js routing and understanding how to display the right user’s information on each profile. This was also my first experience with TypeScript. With help from my teammates, I learned to use GitHub more confidently, including branches, commits and pushing changes. It took some time to get used to the workflow, but seeing my pages work together and contributing to the app was rewarding. 
 
 Aurélie Jolivet: The GitHub integration (`lib/github.ts`, linked repository on a portfolio, featured repositories on the profile, profile settings). The hardest part was trust: a GitHub username typed by a user proves nothing, so I added a `github_login` column that only the database trigger fills from the GitHub sign-in. Column privileges stop users from writing it, and a profile is shown as "verified" only when both values match. I also had to deal with the 60 requests/hour limit of the API (1-hour cache) and handle every failure case without breaking the page. I learned how RLS and column privileges work together, how Next.js caching works, and when to use Server or Client Components. I also set up the first Supabase backend (migrations, seed, RLS) and the loading and error states of the app.
 
@@ -203,7 +203,7 @@ But personally I had issues with the Vercel deployment with environment variable
 
 *If you had more time, what would you add or improve in your project?*
 
-Gaëtane Bach: [TODO: your answer here]
+Gaétane Bach: I joined the project a little after it started because of my commitments to a student association. Looking back, I would have liked to be involved earlier and take on more responsibilities as I became more comfortable with the tools. I’m happy with what I contributed and what we achieved as a team,  With more time, I would have enjoyed contributing to more parts of the app.
 
 Aurélie Jolivet: For now our portfolios feel rather empty: they only have a title, a description, a theme and a GitHub repository, and there is no way to add images. My main improvement would be to let users upload photos to their portfolios, for example with Supabase Storage and RLS policies so that only the owner can add or delete their images. A portfolio is above all something visual, so this would make Kaleido feel much more like a real product.
 
@@ -215,7 +215,7 @@ We could also improve the dashboard page by adding an admin panel to manage the 
 
 *What did you enjoy about this course? What could be improved for next year?*
 
-Gaëtane Bach: [TODO: your answer here]
+Gaétane Bach: I enjoyed the course and the friendly atmosphere. I especially liked creating our own questions for the exam, as it made revision more engaging. Coming in with little experience in web development, I sometimes felt the pace was better suited to students who were already familiar with the subject. A few more reminders of the basics and explanations of technical terms would have helped me follow along more comfortably. 
 
 Aurélie Jolivet: I really enjoyed this course. I understood many web concepts that we had not covered in ING2. I also liked writing the multiple-choice questions for the final exam ourselves: it made me read the course every week. One idea for next year: during the review session, the questions could be given to all the students so that everyone answers them live. It would be a direct practice for the exam, and we would feel more involved, as it is easy to get distracted during a video call.
 
