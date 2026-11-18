@@ -4,6 +4,7 @@ The rendering strategy of each Kaleido page (Next.js 16 App Router) and why we c
 
 ## Strategies used
 
+- **SSG** (Static Site Generation): the page is generated once at build time and served as is.
 - **ISR** (Incremental Static Regeneration): the page is generated once, served from the cache, and regenerated at most every `revalidate` seconds. It is regenerated right away when a Server Action calls `revalidatePath()`.
 - **SSR** (Server-Side Rendering): the page is rendered on the server for each request. Next.js does this as soon as a page reads `cookies()`, `searchParams` or `connection()`, or sets `dynamic = "force-dynamic"`.
 - **Streaming**: SSR in pieces with `<Suspense>`. The page appears at once, and each slow part replaces its skeleton when its data is ready.
@@ -20,6 +21,7 @@ A Server Component is not automatically SSR: our public pages are all Server Com
 | `/portfolios/[id]` | **ISR** (`revalidate = 60` + `generateStaticParams`) | Public, SEO-friendly and rarely changed. Existing portfolios are prebuilt at build time, new ones at their first visit |
 | `/users` | **SSR** (`force-dynamic`) | Always up to date. ISR would also work, since it reads no cookie |
 | `/users/[id]` | **ISR** (`revalidate = 60` + `generateStaticParams`) | Public profile, rarely changed |
+| `/contact` | **SSG** (static) | No data and no request-time API: generated once at build time. The form posts to a Server Action |
 | `/login` | **SSR** (`searchParams`) | Shows an error banner when the URL contains `?error=` |
 | `/dashboard` | **SSR + Streaming** | Private data: the session cookie must be read for each request. The 3 cards stream in separately |
 | `/dashboard/new`, `/dashboard/[id]/edit` | **SSR** | Private forms that post to Server Actions |
@@ -44,17 +46,17 @@ export async function generateStaticParams() { /* ids of the existing portfolios
 Only the interactive parts run in the browser:
 
 - `Nav` (`usePathname`), `ThemeSwitcher` (`localStorage`), `UserMenu` (session, sign-out)
-- `EmailForm`, `PortfolioForm`, `DeleteButton`, `ProfileField` (form state, `useActionState`)
-- `LikeButton` (`useState`). **Note:** the like is only shown on screen and is not saved.
+- `EmailForm`, `ContactForm`, `PortfolioForm`, `DeleteButton`, `ProfileField` (form state, `useActionState`)
+- `LikeButton` (`useState`, `useTransition`): calls the Server Action `toggleLike`, which saves the like in the `likes` table
 - the `error.tsx` files (error boundaries must be Client Components)
 
 ## Loading and errors
 
-- `loading.tsx` skeletons on every route that loads data, plus `<Suspense>` skeletons inside the pages.
+- `loading.tsx` skeletons on the portfolio, user and dashboard routes, plus `<Suspense>` skeletons inside the pages.
 - `error.tsx` pages with a "Try again" button, `global-error.tsx` when the root layout itself fails, and a custom 404 (`not-found.tsx`).
 
 ## Limits
 
 - ISR pages can be up to 60 s old when data is changed outside the app. GitHub data can be up to 1 h old.
 - `generateStaticParams` queries Supabase during the build, so the build needs a reachable database (the CI starts a local Supabase first).
-- These strategies come from reading the code. To check them, run `npm run build` with Supabase started: the build output marks each route as static (○), prerendered (●) or dynamic (ƒ).
+- To check the strategies, run `npm run build` with Supabase started: the build output marks each route as static (○), prerendered (●) or dynamic (ƒ).

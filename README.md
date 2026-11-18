@@ -5,7 +5,7 @@
 Kaleido is a portfolio platform built for the ECE Web Technologies 2026 course. Visitors browse portfolios and creator profiles, and filter them by theme. Signed-in users create, edit and delete their own portfolios, link them to public GitHub repositories, and choose the GitHub projects shown on their public profile.
 
 - **Team:** Gaëtane Bach (gaetanebach), Aurélie Jolivet (aureliejlvt), Raphaël Perroy (arakeri10)
-- **Live URL:** not deployed yet ([TODO: Vercel URL], see [Deployment](#deployment))
+- **Live URL:** <https://webtech.arakeri.net> (Vercel + Supabase Cloud, see [Deployment](#deployment))
 - **Self-evaluation (ECE criteria):** [PROJECT.md](./PROJECT.md)
 
 ## Features
@@ -20,9 +20,10 @@ Kaleido is a portfolio platform built for the ECE Web Technologies 2026 course. 
 | ✅ | Dashboard with my portfolios, statistics (portfolios, likes received) and GitHub settings |
 | ✅ | Row Level Security: everyone can read, only the owner can write |
 | ✅ | Loading skeletons, error pages with "Try again", custom 404, color theme switcher (saved in the browser) |
-| ⚠️ Partial | **Likes**: the button adds 1 on screen only. The like is not saved and needs no account |
-| ❌ Not implemented | Search by title, password reset, editing name / job / bio from the UI |
-| ❌ Not done | Production deployment (Vercel + Supabase Cloud) |
+| ✅ | **Likes** for signed-in users: one like per user and portfolio, click again to remove it |
+| ✅ | **Contact form** (`/contact`, link in the footer), no account needed |
+| 🔜 Next steps | Images in portfolios, search by title, password reset, editing name / job / bio from the UI |
+| ✅ | **Deployed** on Vercel + Supabase Cloud: <https://webtech.arakeri.net> |
 
 ## Tech Stack
 
@@ -39,7 +40,7 @@ Kaleido is a portfolio platform built for the ECE Web Technologies 2026 course. 
 | **Mocha + Supertest** | route tests (`test/routes.test.js`) against a production build |
 | **GitHub Actions** | CI on `main` and `develops`: lint, local Supabase, build, tests, Docker image (`.github/workflows/node.js.yml`) |
 | **Docker** | optional: app image (`Dockerfile`) and a full stack with self-hosted Supabase (`docker-compose.yml`) |
-| **Vercel** | planned hosting, not set up yet |
+| **Vercel** | hosting of the production app, with a Supabase Cloud project for Auth and the database |
 
 ## Prerequisites
 
@@ -134,9 +135,10 @@ The "happy path" of the demo: sign up → create a portfolio → interact.
 5. **Create a portfolio.** In the **Dashboard**, click **New portfolio**, fill in the title, an optional description, a theme and an optional public GitHub repository (`owner/repository` or a github.com link), then **Create the portfolio**.
 6. **Edit a portfolio.** In the dashboard, click **Edit** next to the portfolio, change the fields, then **Save changes**. You can only edit your own portfolios.
 7. **Delete a portfolio.** On the edit page, click **Delete this portfolio**, then **Yes, delete it**. This cannot be undone.
-8. **Like a portfolio.** On a portfolio page, click the **♥** button. ⚠️ For now the like is only shown on screen: it is not saved and comes back to the stored count when you reload.
+8. **Like a portfolio.** On a portfolio page, click the **♥** button (you must be signed in, otherwise you are sent to `/login`). Click again to remove your like.
 9. **Use your dashboard.** `/dashboard` shows your portfolios, statistics (number of portfolios, likes received) and GitHub card. **Profile settings** (`/dashboard/profile`) lets you set your GitHub username and choose up to 6 featured repositories for your public profile.
-10. **Sign out.** Click **Sign out** in the header. You return to the home page.
+10. **Contact us.** Click **Contact** in the footer, fill in your name, email and message, then **Send the message**.
+11. **Sign out.** Click **Sign out** in the header. You return to the home page.
 
 ## Architecture
 
@@ -145,6 +147,7 @@ app/                      Next.js App Router: one folder per route
 ├── layout.tsx            root layout (header, footer, theme script)
 ├── page.tsx              /                     (ISR)
 ├── login/                /login                email form, OAuth Server Action
+├── contact/              /contact              contact form (SSG + Server Action)
 ├── auth/callback/        /auth/callback        OAuth / email callback (Route Handler)
 ├── portfolios/           /portfolios, /portfolios/[id]
 ├── users/                /users, /users/[id]
@@ -167,23 +170,27 @@ docker/, Dockerfile, docker-compose.yml   optional Docker setup
 
 ## Deployment
 
-**Status: not deployed.** The repository contains no Vercel configuration and no Supabase Cloud project reference. The planned setup:
+**Production: <https://webtech.arakeri.net>**
 
-1. **Supabase Cloud**: create a project, then push the schema and the policies:
+| Part | Service |
+| ---- | ------- |
+| Next.js app | **Vercel**, built from the GitHub repository |
+| Auth + database | **Supabase Cloud** project |
+
+How it is set up:
+
+1. **Supabase Cloud**: the schema and the RLS policies come from the migrations:
 
    ```bash
-   npx supabase login
    npx supabase link --project-ref <project-ref>
-   npx supabase db push
+   npx supabase db push        # applies the new files of supabase/migrations/
    ```
 
-   `db push` applies the migrations only. `supabase/seed.sql` inserts demo users into `auth.users`, so think before loading it in production.
-2. **Vercel**: import the GitHub repository (Next.js is detected automatically). Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the Cloud values. The build queries Supabase (`generateStaticParams`), so the variables must be available at build time.
-3. **Auth in production** (details in [docs/AUTH.md](./docs/AUTH.md#6-local-vs-production)):
-   - Supabase › Authentication › URL Configuration: Site URL = the Vercel URL, Redirect URLs = `https://<vercel-domain>/auth/callback`;
-   - Supabase › Authentication › Providers: enable GitHub and Discord with **production** OAuth credentials;
-   - GitHub (a second OAuth App) and Discord: callback `https://<project-ref>.supabase.co/auth/v1/callback`.
-4. Update the **Live URL** in this README and in [PROJECT.md](./PROJECT.md).
+   Run `db push` again after each new migration. The seed is not loaded in production.
+2. **Vercel**: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set to the Cloud values in the project settings. They are needed at build time too, because `generateStaticParams` queries Supabase.
+3. **Auth** (details in [docs/AUTH.md](./docs/AUTH.md#6-local-vs-production)): in Supabase › Authentication › URL Configuration, the Site URL is `https://webtech.arakeri.net` and `https://webtech.arakeri.net/auth/callback` is an allowed redirect. GitHub and Discord are enabled in Authentication › Providers, with the callback `https://<project-ref>.supabase.co/auth/v1/callback` registered in both OAuth apps.
+
+**Self-hosted instance (bonus).** The same app also runs on a Raspberry Pi with Docker Compose, a self-hosted Supabase and Caddy for HTTPS: <https://kaleido.arakeri.net:56552>. The guide is `docs/DEPLOY-PI.md`.
 
 ## Further Documentation
 

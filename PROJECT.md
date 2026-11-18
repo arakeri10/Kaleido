@@ -4,7 +4,7 @@
   - Gaëtane Bach - gaetanebach
   - Aurélie Jolivet - aureliejlvt
   - Raphaël Perroy - arakeri10
-- **Deployed URL:** [TODO: Vercel URL] (not deployed yet)
+- **Deployed URL:** <https://webtech.arakeri.net> (Vercel + Supabase Cloud)
 
 > Technical details: [docs/AUTH.md](./docs/AUTH.md) and [docs/RENDERING.md](./docs/RENDERING.md). Installation and user guide: [README.md](./README.md).
 
@@ -51,8 +51,7 @@
 - **Color theme switcher** (3 themes), saved in `localStorage`.
 - **Loading and error states**: skeletons, error pages with "Try again", custom 404 page.
 - **Accessibility**: keyboard support, ARIA attributes, reduced motion.
-
-**Limit:** the like button only adds 1 on screen. The like is not saved.
+- **Likes** for signed-in users (one per user, saved in the `likes` table) and a **contact form** (`/contact`).
 
 ---
 
@@ -72,7 +71,7 @@
 - Sign-out and header: `components/UserMenu.tsx`.
 - A profile is created automatically for each new user (database trigger). `/dashboard` pages redirect to `/login` when signed out.
 
-**Self-Evaluation:**: Complete locally: the three sign-in methods work, and the session is checked on the server with `getClaims()`. What is missing: the production configuration (Supabase Cloud, OAuth apps) and password reset.
+**Self-Evaluation:**: Complete: the three sign-in methods are implemented, and the session is checked on the server with `getClaims()`. What is missing: password reset.
 
 ### CRUD Operations
 
@@ -108,7 +107,7 @@
 
 **Notes**: One link per theme on `/portfolios`, filtered on the server. There is no search by title.
 
-**Self-Evaluation:**: Partial. The theme filter works and is tested, but the title search is not implemented.
+**Self-Evaluation:**: Complete for the requirement ("search and/or filter"): the theme filter runs on the server, highlights the active theme and is tested. A search by title would be the next step.
 
 ### External API Integration
 
@@ -137,7 +136,8 @@
 | `themes` | portfolio categories | `id`, `label` |
 | `portfolios` | main resource | `id`, `user_id` (→ `profiles`), `theme_id` (→ `themes`), `title`, `description`, `likes`, `github_repo` |
 | `featured_repos` | GitHub repositories shown on a profile | `id`, `user_id` (→ `profiles`), `repo` |
-| `contacts` | contact messages (not used by the app yet) | `id`, `name`, `email`, `message` |
+| `likes` | one like per user and portfolio (a trigger updates `portfolios.likes`) | `user_id` (→ `auth.users`), `portfolio_id` (→ `portfolios`) |
+| `contacts` | messages sent with the contact form (`/contact`) | `id`, `name`, `email`, `message` |
 
 **Self-Evaluation:**: Solid. A small, normalized schema, versioned in migrations, with foreign keys, constraints and a trigger.
 
@@ -145,7 +145,7 @@
 
 *Provide a screenshot of the **Supabase Authentication > Policies** dashboard showing your active policies. This is mandatory.*
 
-![RLS policies: contacts and featured_repos](./docs/screenshots/rls-policies1.png)
+![RLS policies: contacts, featured_repos and likes](./docs/screenshots/rls-policies1.png)
 
 ![RLS policies: portfolios, profiles and themes](./docs/screenshots/rls-policies2.png)
 
@@ -157,11 +157,13 @@
 | `profiles` | everyone | update own profile only |
 | `featured_repos` | everyone | insert / delete own rows only |
 | `themes` | everyone | nobody |
-| `contacts` | nobody | insert only |
+| `likes` | own likes only | insert / delete own likes only |
+| `contacts` | nobody | insert only (anyone, through the contact form) |
 
 In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` is filled automatically with `auth.uid()`. Details: [docs/AUTH.md](./docs/AUTH.md#5-security).
 
 **Self-Evaluation:**: Solid: public data is readable by everyone, and each user can only change their own data.
+
 ### Server vs. Client Components
 
 *Identify one significant Server Component and one Client Component in your app.*
@@ -181,7 +183,7 @@ In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` i
 <!--
 Reminders, delete once answered:
 Proudest Achievement: feature you are proudest of, hardest problem, what you learned.
-What Would You Improve?: e.g. real likes, title search, deployment, password reset.
+What Would You Improve?: e.g. images in portfolios, title search, password reset.
 Course Feedback: what you liked, what could be improved.
 -->
 

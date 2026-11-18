@@ -162,6 +162,20 @@ describe('GET malformed routes', () => {
     })
 })
 
+describe('GET /contact', () => {
+    it('returns 200 and the contact page', async () => {
+        const res = await request(server).get('/contact').expect('Content-Type', /html/).expect(200)
+        assert.strictEqual(heading(res), 'Contact')
+    })
+
+    it('shows the name, email and message fields', async () => {
+        const res = await request(server).get('/contact').expect(200)
+        assert.match(res.text, /name="name"/)
+        assert.match(res.text, /type="email"/)
+        assert.match(res.text, /<textarea[^>]*name="message"/)
+    })
+})
+
 describe('GET /login', () => {
     it('shows the GitHub and Discord sign-in buttons', async () => {
         const res = await request(server).get('/login').expect(200)
