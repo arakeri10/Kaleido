@@ -38,8 +38,6 @@ On the server, we always check the user with `getClaims()`, which verifies the J
 
 **OAuth roles (lab 9):** Resource Owner = the user. Client = Supabase Auth, acting for Kaleido. Authorization Server = GitHub / Discord. Resource Server = the GitHub / Discord API that returns the user's identity.
 
-**Observed during the GitHub round trip:** [TODO: written by the team]
-
 **The UI follows the session:** `UserMenu` shows *Sign in* for visitors, and the user's email plus *Sign out* for signed-in users.
 
 ## 4. Protected pages
@@ -62,7 +60,8 @@ On the server, we always check the user with `getClaims()`, which verifies the J
 | `profiles` | everyone | update own profile only (`auth.uid() = id`) |
 | `featured_repos` | everyone | insert / delete own rows only |
 | `themes` | everyone | nobody |
-| `contacts` | nobody | insert only |
+| `likes` | own likes only | insert / delete own likes only |
+| `contacts` | nobody | insert only (contact form, also for visitors) |
 
 Column privileges add a second layer. A user can only write `title`, `description`, `theme_id` and `github_repo` of a portfolio: **never `user_id` or `likes`**. `user_id` is filled automatically with `auth.uid()`. So a user can only create, edit or delete their own data.
 
@@ -70,21 +69,20 @@ Column privileges add a second layer. A user can only write `title`, `descriptio
 
 | Item | Local | Production |
 | ---- | ----- | ---------- |
-| Supabase | Supabase CLI in Docker (`npx supabase start`), API `http://127.0.0.1:54321` | Supabase Cloud: **not set up yet** |
-| Site URL | `http://127.0.0.1:3000` (`supabase/config.toml`) | [TODO: Vercel URL] |
-| Allowed redirects | `http://127.0.0.1:3000/auth/callback`, `http://localhost:3000/auth/callback` | `https://<vercel-domain>/auth/callback` |
+| Supabase | Supabase CLI in Docker (`npx supabase start`), API `http://127.0.0.1:54321` | Supabase Cloud project |
+| Site URL | `http://127.0.0.1:3000` (`supabase/config.toml`) | `https://webtech.arakeri.net` (Vercel) |
+| Allowed redirects | `http://127.0.0.1:3000/auth/callback`, `http://localhost:3000/auth/callback` | `https://webtech.arakeri.net/auth/callback` |
 | GitHub / Discord callback | `http://127.0.0.1:54321/auth/v1/callback` | `https://<project-ref>.supabase.co/auth/v1/callback` |
 | OAuth apps | one GitHub OAuth App + one Discord app for development | a second GitHub OAuth App (only one callback per app); add the redirect in Discord |
 | Provider config | `[auth.external.github]` and `[auth.external.discord]` in `supabase/config.toml` | Supabase dashboard › Authentication › Providers |
 | Secrets | `GITHUB_CLIENT_ID`, `GITHUB_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_SECRET` in a git-ignored `.env`, read through `env(...)` | typed in the Supabase dashboard |
-| App variables | `.env.local`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the same two in Vercel |
+| App variables | `.env.local`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the same two in the Vercel project settings |
 | Email confirmation | disabled | enabled by default in Supabase Cloud |
 
 Secrets are never committed: `config.toml` only contains `env(...)` references, and `.env*` files are ignored by Git.
 
 ## 7. Known limits
 
-- Not deployed yet: the production OAuth apps and Supabase Cloud still have to be configured.
 - No password reset, and sign-out happens only in the browser.
 - Sign-in inside the Docker image has not been tested, and GitHub / Discord are not configured in `docker-compose.yml`.
 - Common errors: wrong callback URL in GitHub / Discord (it must be the **Supabase** one), or a missing redirect URL in Supabase. In both cases you end up on `/login?error=oauth` or on the site root.

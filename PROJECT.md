@@ -4,7 +4,7 @@
   - Gaëtane Bach - gaetanebach
   - Aurélie Jolivet - aureliejlvt
   - Raphaël Perroy - arakeri10
-- **Deployed URL:** [TODO: Vercel URL] (not deployed yet)
+- **Deployed URL:** <https://webtech.arakeri.net> (Vercel + Supabase Cloud)
 
 > Technical details: [docs/AUTH.md](./docs/AUTH.md) and [docs/RENDERING.md](./docs/RENDERING.md). Installation and user guide: [README.md](./README.md).
 
@@ -51,8 +51,7 @@
 - **Color theme switcher** (3 themes), saved in `localStorage`.
 - **Loading and error states**: skeletons, error pages with "Try again", custom 404 page.
 - **Accessibility**: keyboard support, ARIA attributes, reduced motion.
-
-**Limit:** the like button only adds 1 on screen. The like is not saved.
+- **Likes** for signed-in users (one per user, saved in the `likes` table) and a **contact form** (`/contact`).
 
 ---
 
@@ -72,7 +71,7 @@
 - Sign-out and header: `components/UserMenu.tsx`.
 - A profile is created automatically for each new user (database trigger). `/dashboard` pages redirect to `/login` when signed out.
 
-**Self-Evaluation:**: Complete locally: the three sign-in methods work, and the session is checked on the server with `getClaims()`. What is missing: the production configuration (Supabase Cloud, OAuth apps) and password reset.
+**Self-Evaluation:**: Complete: the three sign-in methods are implemented, and the session is checked on the server with `getClaims()`. What is missing: password reset.
 
 ### CRUD Operations
 
@@ -108,7 +107,7 @@
 
 **Notes**: One link per theme on `/portfolios`, filtered on the server. There is no search by title.
 
-**Self-Evaluation:**: Partial. The theme filter works and is tested, but the title search is not implemented.
+**Self-Evaluation:**: Complete for the requirement ("search and/or filter"): the theme filter runs on the server, highlights the active theme and is tested. A search by title would be the next step.
 
 ### External API Integration
 
@@ -137,7 +136,8 @@
 | `themes` | portfolio categories | `id`, `label` |
 | `portfolios` | main resource | `id`, `user_id` (→ `profiles`), `theme_id` (→ `themes`), `title`, `description`, `likes`, `github_repo` |
 | `featured_repos` | GitHub repositories shown on a profile | `id`, `user_id` (→ `profiles`), `repo` |
-| `contacts` | contact messages (not used by the app yet) | `id`, `name`, `email`, `message` |
+| `likes` | one like per user and portfolio (a trigger updates `portfolios.likes`) | `user_id` (→ `auth.users`), `portfolio_id` (→ `portfolios`) |
+| `contacts` | messages sent with the contact form (`/contact`) | `id`, `name`, `email`, `message` |
 
 **Self-Evaluation:**: Solid. A small, normalized schema, versioned in migrations, with foreign keys, constraints and a trigger.
 
@@ -145,7 +145,7 @@
 
 *Provide a screenshot of the **Supabase Authentication > Policies** dashboard showing your active policies. This is mandatory.*
 
-![RLS policies: contacts and featured_repos](./docs/screenshots/rls-policies1.png)
+![RLS policies: contacts, featured_repos and likes](./docs/screenshots/rls-policies1.png)
 
 ![RLS policies: portfolios, profiles and themes](./docs/screenshots/rls-policies2.png)
 
@@ -157,11 +157,13 @@
 | `profiles` | everyone | update own profile only |
 | `featured_repos` | everyone | insert / delete own rows only |
 | `themes` | everyone | nobody |
-| `contacts` | nobody | insert only |
+| `likes` | own likes only | insert / delete own likes only |
+| `contacts` | nobody | insert only (anyone, through the contact form) |
 
 In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` is filled automatically with `auth.uid()`. Details: [docs/AUTH.md](./docs/AUTH.md#5-security).
 
 **Self-Evaluation:**: Solid: public data is readable by everyone, and each user can only change their own data.
+
 ### Server vs. Client Components
 
 *Identify one significant Server Component and one Client Component in your app.*
@@ -181,7 +183,7 @@ In addition, users cannot write `user_id` or `likes` of a portfolio: `user_id` i
 <!--
 Reminders, delete once answered:
 Proudest Achievement: feature you are proudest of, hardest problem, what you learned.
-What Would You Improve?: e.g. real likes, title search, deployment, password reset.
+What Would You Improve?: e.g. images in portfolios, title search, password reset.
 Course Feedback: what you liked, what could be improved.
 -->
 
@@ -193,7 +195,9 @@ Gaëtane Bach: [TODO: your answer here]
 
 Aurélie Jolivet: The GitHub integration (`lib/github.ts`, linked repository on a portfolio, featured repositories on the profile, profile settings). The hardest part was trust: a GitHub username typed by a user proves nothing, so I added a `github_login` column that only the database trigger fills from the GitHub sign-in. Column privileges stop users from writing it, and a profile is shown as "verified" only when both values match. I also had to deal with the 60 requests/hour limit of the API (1-hour cache) and handle every failure case without breaking the page. I learned how RLS and column privileges work together, how Next.js caching works, and when to use Server or Client Components. I also set up the first Supabase backend (migrations, seed, RLS) and the loading and error states of the app.
 
-Raphaël Perroy: [TODO: your answer here]
+Raphaël Perroy: At first one of the most difficult parts was to synchronize our environments across the team. We had different versions of Node and npm, different OS, and so different tools.  
+After this part was resolved, a second difficulty was to prioritize some features to create a "final" app that would be ready by the due date.  
+But personally I had issues with the Vercel deployment with environment variables that weren't properly set up with the right scope.
 
 ### What Would You Improve?
 
@@ -203,7 +207,9 @@ Gaëtane Bach: [TODO: your answer here]
 
 Aurélie Jolivet: For now our portfolios feel rather empty: they only have a title, a description, a theme and a GitHub repository, and there is no way to add images. My main improvement would be to let users upload photos to their portfolios, for example with Supabase Storage and RLS policies so that only the owner can add or delete their images. A portfolio is above all something visual, so this would make Kaleido feel much more like a real product.
 
-Raphaël Perroy: [TODO: your answer here]
+Raphaël Perroy: As Aurélie said, the lack of freedom in the design of the user's portfolio is a big area for improvement.  
+A first improvement could be to let the user use Markdown to style their portfolio a bit more and let them integrate images.  
+We could also improve the dashboard page by adding an admin panel to manage the app and letting the users propose new tags (or themes) which would be created once an admin approves them.
 
 ### Course Feedback (Bonus)
 
@@ -213,4 +219,5 @@ Gaëtane Bach: [TODO: your answer here]
 
 Aurélie Jolivet: I really enjoyed this course. I understood many web concepts that we had not covered in ING2. I also liked writing the multiple-choice questions for the final exam ourselves: it made me read the course every week. One idea for next year: during the review session, the questions could be given to all the students so that everyone answers them live. It would be a direct practice for the exam, and we would feel more involved, as it is easy to get distracted during a video call.
 
-Raphaël Perroy: [TODO: your answer here]
+Raphaël Perroy: The main advantage of the course is that the labs let us work on our project instead of doubling our work by doing a lab, submitting it and redoing the same thing for the project. We also had the freedom to choose our subject, which let us create an app that we think is useful (even though it's not finished and so not really useful for now).  
+I think one possible improvement would be to better connect the DevOps course and Advanced Webtech (some project requirements are the same), for example by adding a deployment section to let us learn how to really deploy a service (client side and server side).

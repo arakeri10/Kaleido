@@ -1,7 +1,7 @@
 {
   "name": "ece-webtech-107",
   "version": "1.0.0",
-  "description": "",
+  "description": "Kaleido: create, share and discover portfolios. Next.js + Supabase project for the ECE Web Technologies 2026 course.",
   "scripts": {
     "start": "next start",
     "dev": "next dev",
