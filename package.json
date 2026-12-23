@@ -1,7 +1,7 @@
 {
-  "name": "ece-webtech-107",
+  "name": "kaleido",
   "version": "1.0.0",
-  "description": "Kaleido: create, share and discover portfolios. Next.js + Supabase project for the ECE Web Technologies 2026 course.",
+  "description": "Kaleido: create, share and discover portfolios. Next.js + Supabase project for a web technologies course.",
   "scripts": {
     "start": "next start",
     "dev": "next dev",
@@ -12,14 +12,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arakeri10/ece-webtech-107.git"
+    "url": "git+https://github.com/arakeri10/Kaleido.git"
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/arakeri10/ece-webtech-107/issues"
+    "url": "https://github.com/arakeri10/Kaleido/issues"
   },
-  "homepage": "https://github.com/arakeri10/ece-webtech-107#readme",
+  "homepage": "https://github.com/arakeri10/Kaleido#readme",
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",

@@ -3,7 +3,7 @@
 - **Team Members:**
   - Gaétane Bach - gaetanebach
   - Aurélie Jolivet - aureliejlvt
-  - Raphaël Perroy - arakeri10
+  - arakeri10
 - **Deployed URL:** <https://webtech.arakeri.net> (Vercel + Supabase Cloud)
 
 > Technical details: [docs/AUTH.md](./docs/AUTH.md) and [docs/RENDERING.md](./docs/RENDERING.md). Installation and user guide: [README.md](./README.md).
@@ -195,7 +195,7 @@ Gaétane Bach: I’m proud of building the user list and individual profile page
 
 Aurélie Jolivet: I am most proud of connecting Kaleido to GitHub: portfolios and profiles show real GitHub projects, with an "Owner" or "Contributor" badge. The hardest part was trust, because anyone can type any GitHub username. So a profile is only shown as verified when the username matches the GitHub account used to sign in, and users cannot change that proof. I learned how RLS protects data and when to use Server or Client Components.
 
-Raphaël Perroy: At first one of the most difficult parts was to synchronize our environments across the team. We had different versions of Node and npm, different OS, and so different tools.  
+arakeri10: At first one of the most difficult parts was to synchronize our environments across the team. We had different versions of Node and npm, different OS, and so different tools.  
 After this part was resolved, a second difficulty was to prioritize some features to create a "final" app that would be ready by the due date.  
 But personally I had issues with the Vercel deployment with environment variables that weren't properly set up with the right scope.
 
@@ -207,7 +207,7 @@ Gaétane Bach: I joined the project a little after it started because of my comm
 
 Aurélie Jolivet: For now our portfolios feel rather empty: they only have a title, a description, a theme and a GitHub repository, and there is no way to add images. My main improvement would be to let users upload photos to their portfolios, for example with Supabase Storage and RLS policies so that only the owner can add or delete their images. A portfolio is above all something visual, so this would make Kaleido feel much more like a real product.
 
-Raphaël Perroy: As Aurélie said, the lack of freedom in the design of the user's portfolio is a big area for improvement.  
+arakeri10: As Aurélie said, the lack of freedom in the design of the user's portfolio is a big area for improvement.  
 A first improvement could be to let the user use Markdown to style their portfolio a bit more and let them integrate images.  
 We could also improve the dashboard page by adding an admin panel to manage the app and letting the users propose new tags (or themes) which would be created once an admin approves them.
 
@@ -219,5 +219,5 @@ Gaétane Bach: I enjoyed the course and the friendly atmosphere. I especially li
 
 Aurélie Jolivet: I really enjoyed this course. I understood many web concepts that we had not covered in ING2. I also liked writing the multiple-choice questions for the final exam ourselves: it made me read the course every week. One idea for next year: during the review session, the questions could be given to all the students so that everyone answers them live. It would be a direct practice for the exam, and we would feel more involved, as it is easy to get distracted during a video call.
 
-Raphaël Perroy: The main advantage of the course is that the labs let us work on our project instead of doubling our work by doing a lab, submitting it and redoing the same thing for the project. We also had the freedom to choose our subject, which let us create an app that we think is useful (even though it's not finished and so not really useful for now).  
+arakeri10: The main advantage of the course is that the labs let us work on our project instead of doubling our work by doing a lab, submitting it and redoing the same thing for the project. We also had the freedom to choose our subject, which let us create an app that we think is useful (even though it's not finished and so not really useful for now).  
 I think one possible improvement would be to better connect the DevOps course and Advanced Webtech (some project requirements are the same), for example by adding a deployment section to let us learn how to really deploy a service (client side and server side).

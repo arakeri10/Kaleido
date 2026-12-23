@@ -2,11 +2,11 @@
 
 > Create a portfolio in minutes, share it with a single link, and discover what other creators are building.
 
-Kaleido is a portfolio platform built for the ECE Web Technologies 2026 course. Visitors browse portfolios and creator profiles, and filter them by theme. Signed-in users create, edit and delete their own portfolios, link them to public GitHub repositories, and choose the GitHub projects shown on their public profile.
+Kaleido is a portfolio platform built for a web technologies course. Visitors browse portfolios and creator profiles, and filter them by theme. Signed-in users create, edit and delete their own portfolios, link them to public GitHub repositories, and choose the GitHub projects shown on their public profile.
 
-- **Team:** Gaëtane Bach (gaetanebach), Aurélie Jolivet (aureliejlvt), Raphaël Perroy (arakeri10)
+- **Team:** Gaëtane Bach (gaetanebach), Aurélie Jolivet (aureliejlvt), arakeri10
 - **Live URL:** <https://webtech.arakeri.net> (Vercel + Supabase Cloud, see [Deployment](#deployment))
-- **Self-evaluation (ECE criteria):** [PROJECT.md](./PROJECT.md)
+- **Self-evaluation:** [PROJECT.md](./PROJECT.md)
 
 ## Features
 
@@ -54,8 +54,8 @@ Kaleido is a portfolio platform built for the ECE Web Technologies 2026 course. 
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/arakeri10/ece-webtech-107.git
-cd ece-webtech-107
+git clone https://github.com/arakeri10/Kaleido.git
+cd Kaleido
 
 # 2. Install the dependencies
 npm install
@@ -193,7 +193,7 @@ How it is set up:
 
 ## Further Documentation
 
-- [PROJECT.md](./PROJECT.md): ECE evaluation criteria and self-evaluation
+- [PROJECT.md](./PROJECT.md): evaluation criteria and self-evaluation
 - [docs/AUTH.md](./docs/AUTH.md): authentication, sessions, OAuth configuration, RLS, troubleshooting
 - [docs/RENDERING.md](./docs/RENDERING.md): rendering strategy of each route
 

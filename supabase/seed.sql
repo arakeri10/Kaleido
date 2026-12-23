@@ -35,14 +35,14 @@ update public.profiles set github_username = 'vercel'       where id = '33333333
 
 -- Portfolios (reliés à leur auteur par user_id)
 insert into public.portfolios (id, user_id, theme_id, title, likes) values
-  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'tech',    'Mes projets ECE',        128),
+  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'tech',    'Mes projets',            128),
   ('aaaaaaaa-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'tech',    'Mes projets étudiants',   34),
   ('aaaaaaaa-0000-0000-0000-000000000003', '22222222-2222-2222-2222-222222222222', 'fashion', 'Fall 2027 Schiaparelli', 342),
   ('aaaaaaaa-0000-0000-0000-000000000004', '33333333-3333-3333-3333-333333333333', 'design',  'My Website',             215),
   ('aaaaaaaa-0000-0000-0000-000000000005', '33333333-3333-3333-3333-333333333333', 'tech',    'Cybersecurity project',   97);
 
 -- Dépôts GitHub publics liés à des portfolios (format owner/repository)
-update public.portfolios set github_repo = 'adaltas/ece-webtech-2026-fall' where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+update public.portfolios set github_repo = 'arakeri10/Kaleido' where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 update public.portfolios set github_repo = 'vercel/next.js'                where id = 'aaaaaaaa-0000-0000-0000-000000000004';
 
 -- Dépôts mis en avant sur les profils : les siens (badge Owner) ou ceux d'autres

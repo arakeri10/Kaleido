@@ -6,7 +6,7 @@ export default function Footer({ title }: { title: string }) {
         <footer className="border-t border-line">
             <div className="mx-auto max-w-5xl px-6 py-5 text-sm text-muted font-label flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span>
-                    © 2026 {title} · ECE Web Technologies ·{" "}
+                    © 2026 {title} ·{" "}
                     <Link href="/contact" className="transition-colors duration-200 hover:text-accent motion-reduce:transition-none">
                         Contact
                     </Link>
