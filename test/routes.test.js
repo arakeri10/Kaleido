@@ -96,7 +96,7 @@ describe('GET /portfolios', () => {
 describe('GET /portfolios/:id', () => {
     it('returns 200 and the page of this portfolio', async () => {
         const res = await request(server).get(`/portfolios/${portfolioId(1)}`).expect('Content-Type', /html/).expect(200)
-        assert.strictEqual(heading(res), 'Mes projets ECE')
+        assert.strictEqual(heading(res), 'Mes projets')
     })
 
     it('returns 404 for an unknown portfolio', async () => {
